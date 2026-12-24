@@ -249,6 +249,7 @@ def run() -> dict:
     naive_utc = "TRY_CAST(created_at AS TIMESTAMP)"
     impacts = [
       ("duplicate transaction events", exact_removed, "rows", "Source row count minus event-normalized row count."),
+      ("delivered rows removed as duplicate events", con.execute("SELECT count(*) FROM event_ranked WHERE event_copy_number>1 AND upper(trim(status))='DELIVERED'").fetchone()[0], "rows", "Isolated delivered row-count reduction from duplicate correction, including test-marked duplicates."),
       ("delivered duplicate GMV inflation", con.execute("SELECT coalesce(sum(gmv_num),0) FROM event_ranked WHERE event_copy_number>1 AND upper(trim(status))='DELIVERED' AND NOT test_flag").fetchone()[0], "INR", "GMV present on duplicate delivered rows that are removed."),
       ("orders whose night/day changes with UTC-to-IST correction", con.execute(f"SELECT count(*) FROM normalized WHERE regexp_matches(created_at,'Z$|[+-][0-9]{{2}}:[0-9]{{2}}$') AND ((date_part('hour',{naive_utc})<4) != (date_part('hour',created_at_ist)<4))").fetchone()[0], "rows", "Isolated UTC rows; compares wrong UTC wall-clock hour with corrected IST hour."),
       ("orders crossing launch boundary after UTC-to-IST correction", con.execute(f"SELECT count(*) FROM normalized WHERE regexp_matches(created_at,'Z$|[+-][0-9]{{2}}:[0-9]{{2}}$') AND (({naive_utc}>=TIMESTAMP '2026-09-28') != (created_at_ist>=TIMESTAMP '2026-09-28'))").fetchone()[0], "rows", "Isolated UTC rows; compares raw UTC calendar time to corrected IST."),

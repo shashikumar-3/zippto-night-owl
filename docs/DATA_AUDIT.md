@@ -1,7 +1,7 @@
 ﻿# Data audit
 
 ## Inventory and profiling
-The source manifest `outputs/audit/source_manifest.json` records nine file names, sizes, SHA-256 hashes and CSV row counts. `outputs/audit/raw_profile.csv` records each tabular column's DuckDB inferred type, null/blank count and distinct count. The dataset includes 340,249 order transaction rows from 3 August through 23 November 2026, 42,000 customers, 28 stores, 240 riders and 42,000 experiment assignments.
+The source manifest `outputs/audit/source_manifest.json` records nine file names, sizes, SHA-256 hashes and CSV row counts. `outputs/audit/raw_profile.csv` records each tabular column's DuckDB inferred type, null/blank count and distinct count. The nine source files total 39,363,199 bytes. The dataset includes 340,249 order transaction rows from 3 August through 23 November 2026, 42,000 customers, 28 stores, 240 riders and 42,000 experiment assignments.
 
 The raw order status counts are 321,328 `DELIVERED`, 10,128 `REFUNDED`, and 8,793 `CANCELLED`. Raw city values have 13 spellings/case/whitespace forms. Every one maps to one of the four canonical city values in `stores.csv`.
 
@@ -25,7 +25,7 @@ The raw order status counts are 321,328 `DELIVERED`, 10,128 `REFUNDED`, and 8,79
 For UTC rows, converting to IST changes night/day classification for 17,710 rows and changes launch-side classification for 201 rows. Synthetic checks cover 23:59:59, 00:00:00, 03:59:59, 04:00:00, UTC date rollover and inclusive launch time. The source date coverage spans 16 weeks as described in the README.
 
 ## Relationships and costs
-`outputs/audit/relationship_checks.csv` records unmatched keys, duplicate assignment keys, refund orphans and order key uniqueness. All checks are zero after accounting for test-only customer orphans. Joining customers, stores, riders or assignments to cleaned orders preserves the 316,981 order count.
+`outputs/audit/relationship_checks.csv` records unmatched keys, duplicate assignment keys, refund orphans and order key uniqueness. All checks are zero after accounting for test-only customer orphans. The refund transaction to base order relationship is one-to-one for this dataset after event deduplication; aggregate refunds before joining to orders to prevent any fanout if future data includes multiple partial refunds. Joining customers, stores, riders or assignments to cleaned orders preserves the 316,981 order count.
 
 The cost sheet specifies 22% goods margin, ₹7 packaging per order, ₹2,300 per night-enabled store per night and the rider cost by hour. Four stores per city are marked night-enabled (16 total). Cost allocation and contribution margin calculations are explicitly deferred to Phase 3.
 

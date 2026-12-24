@@ -8,8 +8,8 @@ Observed environment: Windows, Python 3.13.13, 8,166,712 KB total visible physic
 | All nine supplied files | about 38.3 MB combined |
 | DuckDB configuration | 512 MB memory limit; one thread; temp under `.tmp` |
 | Pipeline elapsed time | 8.66 seconds on the final run |
-| Final delivered-order Parquet | 10,197,200 bytes on the run immediately before the final schema additions; approximately 10.2 MB |
-| All processed Parquet and schema manifest | 10,301,181 bytes observed |
+| Final delivered-order Parquet | 10,197,200 bytes (about 10.2 MB) |
+| All processed Parquet and schema manifest | 10,301,181 bytes |
 | `.tmp` contents | 35,862 bytes at measurement, including run log output |
 | Determinism | Re-run produced the same Parquet SHA-256: `DEF2688805A44958CC2029EAB2EB3EA410E7BAE7B807240A3921C768FF195177` |
 

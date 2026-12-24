@@ -1,5 +1,6 @@
 correction,measured_impact,unit,interpretation
 duplicate transaction events,3702,rows,Source row count minus event-normalized row count.
+delivered rows removed as duplicate events,3477,rows,"Isolated delivered row-count reduction from duplicate correction, including test-marked duplicates."
 delivered duplicate GMV inflation,1967844.260000002,INR,GMV present on duplicate delivered rows that are removed.
 orders whose night/day changes with UTC-to-IST correction,17710,rows,Isolated UTC rows; compares wrong UTC wall-clock hour with corrected IST hour.
 orders crossing launch boundary after UTC-to-IST correction,201,rows,Isolated UTC rows; compares raw UTC calendar time to corrected IST.
