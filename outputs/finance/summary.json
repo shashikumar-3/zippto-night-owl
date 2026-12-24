@@ -1,0 +1,17 @@
+{
+  "observation_start": "2026-08-03",
+  "observation_end": "2026-11-22",
+  "launch": "2026-09-28",
+  "night_enabled_stores": 16,
+  "nights": 56,
+  "store_nights": 896,
+  "zero_order_store_nights": 0,
+  "total_fixed_cost": "2060800.00",
+  "unattributable_fixed_cost": "0.00",
+  "allocated_fixed_cost": "2060800.00",
+  "primary_scenario": "A: literal supplied formula",
+  "alternative_scenario": "B: goods base reduced by refunds",
+  "elapsed_seconds": 2.108,
+  "memory_limit": "512MB",
+  "threads": 1
+}

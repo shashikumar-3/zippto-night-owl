@@ -88,14 +88,14 @@
     {
       "check": "synthetic_timezone_and_boundaries",
       "status": "PASS",
-      "observed": "4 UTC rollover/boundary cases",
-      "detail": "00:00, 04:00 and launch boundary fixtures pass."
+      "observed": "4 production boundary cases",
+      "detail": "Production normalization and classification used directly."
     },
     {
       "check": "synthetic_duplicate_refund_test_zero_user",
       "status": "PASS",
-      "observed": "duplicate original, two refunds, test+refund and zero-order user",
-      "detail": "Small SQL fixtures verify key transaction and assignment edge cases."
+      "observed": "production duplicate, partial refund, test-refund and zero-user fixture",
+      "detail": "Unsupported suffix variants are separately rejected by pytest."
     },
     {
       "check": "independent_utc_count",

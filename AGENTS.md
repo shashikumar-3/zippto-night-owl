@@ -1,4 +1,4 @@
-﻿# Data Analyst (Gen AI) Build: Zippto Night Owl
+# Data Analyst (Gen AI) Build: Zippto Night Owl
 
 You are the implementation agent for the Zippto Night Owl individual data analyst project. The workspace is Windows, Python 3.13 and about 8 GB RAM. Keep DuckDB to 512 MB and one thread, use `.tmp` for spills, and avoid full-table Pandas or heavyweight tools.
 
@@ -19,7 +19,10 @@ Night is [00:00,04:00) IST; launch begins at 2026-09-28 00:00 IST. The twelve of
 12. Night orders per assigned user for free-delivery and control groups since launch, and percentage lift.
 
 ## Phase boundary
-Phases 0–2 are complete. Do not begin Phase 3 (unit economics) or later dashboard, final experiment, forecast, chatbot or CFO memo work until the user approves. The Q6 refund/revenue interpretation is explicitly pending and must be resolved or analyzed both ways before margin SQL.
+Phases 0-4 are authorized and implemented. Stop before Phase 5 experiment inference until the user approves. Dashboard, forecast, chatbot and final CFO memo remain out of scope. Refund interpretation A follows the literal cost sheet; B reduces the goods base by refunds. Always report both for Q6/Q7 because official refund accounting remains unspecified.
+
+## Financial integrity
+Use `src/finance.py` and its canonical `financial_ledger.parquet`; never invent a separate downstream margin formula. Preserve the full store-night calendar including empty nights. Sum order_count rather than ledger rows; allocated fixed costs are not causal treatment expenses. All twelve SQL queries are executed and independently verified by `scripts/run_analysis.py`. Run cleaning, analysis and pytest before publishing analytical changes. Use Decimal monetary totals and record tolerances. Commit genuine completed work and push the existing remote as authorized; never fabricate dates.
 
 ## Project architecture
 - Source: user-supplied extracted v1.1 directory at the workspace root, immutable and excluded from Git.

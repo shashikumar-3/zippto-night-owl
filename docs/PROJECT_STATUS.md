@@ -1,31 +1,20 @@
-﻿# Project status
+# Project status
 
-Updated 24 December 2026 (local project date).
+Updated 24 December 2026.
 
-## Phase status
-- **Phase 0 — completed.** Windows Python 3.13 virtual environment, pinned dependencies, project layout and public GitHub repository are in place. The user supplied the extracted v1.1 data folder at `1797833337810-zippto_night_owl_v1.1/`; it is preserved in place and ignored by Git.
-- **Phase 1 — completed.** All supplied documentation and nine files were inspected. Raw profiles, issue counts, relationship checks, metric contract and cleaning decisions are documented.
-- **Phase 2 — completed.** DuckDB pipeline generated the canonical delivered-order Parquet and local lineage/reconciliation outputs. The automated hard gate passed 24/24 checks; pytest passed 4/4.
-- **Phase 3 — not started.** Await user approval before unit economics or later work.
+- Phases 0–2: complete; baseline counts unchanged after foundation hardening.
+- Phase 3: complete; canonical financial ledger, complete store-night calendar, both refund scenarios, six waterfall grains, break-even and concentration/exposure analyses.
+- Phase 4: complete; twelve SQL files, answer CSV/JSON and readable report, independently checked with streaming Python Decimal and raw-data cross-checks.
+- Phase 5: not started; requires user approval. No statistical experiment conclusions, dashboard, forecast, chatbot or final CFO memo yet.
 
-## Verified headline counts
-- Raw transaction rows: 340,249.
-- Duplicate transaction event rows removed after canonicalizing source time and city: 3,702.
-- Raw UTC-stamped rows: 102,224.
-- Cleaned delivered non-test orders: 316,981.
-- Assigned experiment users preserved: 42,000 (20,902 control; 21,098 free delivery).
-- Assigned users with zero delivered orders since launch: 4,420.
-- Unique refund transactions reconciled to delivered orders: 10,005.
+Verified foundation: 340,249 raw rows; 3,702 duplicate event copies; 102,224 raw UTC rows; 316,981 delivered orders; 42,000 assigned users. Source hashes and analytical counts unchanged. Metadata URL typo corrected.
 
-## Decisions and limitations
-- `legacy_pos` timestamps end in `Z` and are parsed as UTC, then converted to IST. `app` timestamps are offset-free and treated as IST wall time. This interpretation is supported by the two source formats and the source-system field; all rows parse.
-- Refund transaction IDs end in `-R` and were linked to base order IDs by removing that suffix. Distinct refund events are aggregated once; refund rows are not deleted as if they were order duplicates.
-- The source dataset folder is user-provided and remains unmodified. The originally offered ZIP URL returned 403 during initial acquisition attempts; no archive was retained. The extracted files are sufficient and are recorded in the hash manifest.
-- Dashboard, final financial answers, experiment inference and CFO memo are outside the current phase boundary.
-- Submission UI asks for genuine commits across five days. This repository was created on 24 December, so authentic history cannot span five days before the stated 27 December deadline. No timestamps or history will be fabricated; continue genuine commits as work proceeds.
+Financial horizon: 28 September–22 November 2026 inclusive, 16 night-enabled stores, 896 store-nights, zero empty nights, INR 2,060,800 fixed cost. Night contribution is negative under both revenue scenarios. Hyderabad is worst per night order; Gurugram has the largest total loss.
 
-## Commands
-```powershell
-.\.venv\Scripts\python.exe scripts\run_pipeline.py
-.\.venv\Scripts\python.exe -m pytest -q
-```
+Uncertainty: source refund accounting is unspecified. A is literal; B is a labelled sensitivity. Group/hour margins use reporting allocations of shared fixed costs, not causal or avoidable-cost estimates. The original ZIP is unavailable locally; the supplied extracted files are hash-preserved. No participant manual review is claimed.
+
+Submission history: use genuine commits only. The repository was created December 24; a five-day history cannot be manufactured before December 27. Dashboard/report-publication/final-memo checklist remains for future phases.
+
+Run cleaning, analysis and tests using the commands in README. The final executed validation and reproducibility evidence is in outputs/validation.
+
+Final executed gates: 24/24 foundation checks, 148/148 financial checks, 15/15 pytest tests; 21 artifacts identical after complete pipeline rerun. See outputs/validation/phase34_summary.json and reproducibility.json.

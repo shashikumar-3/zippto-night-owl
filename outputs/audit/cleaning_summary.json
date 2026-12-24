@@ -34,7 +34,7 @@
     "gurugram": 9088,
     "BLR": 11501
   },
-  "elapsed_seconds": 9.21008,
+  "elapsed_seconds": 10.260187,
   "duckdb_memory_limit": "512MB",
   "duckdb_threads": 1,
   "source_files": [
@@ -43,7 +43,7 @@
       "size_bytes": 208,
       "sha256": "4f8ba6517b8b0ee5b9c973fd2251528237cc6de68f49ccd79a35f2b010ec9340",
       "source": "user-provided official v1.1 folder",
-      "source_url": "https://d2ufls9ug2ki79.cloudfront.net/uploaded/1797833337810-zipto_night_owl_v1.1.zip",
+      "source_url": "https://d2ufls9ug2ki79.cloudfront.net/uploaded/1797833337810-zippto_night_owl_v1.1.zip",
       "download_date": null,
       "row_count": 24,
       "dataset_version": "v1.1"
@@ -53,7 +53,7 @@
       "size_bytes": 324,
       "sha256": "fc6edd8559a59e517c8d1db386a632f9e3e6b2519b9c3c671a541ebe90a920e7",
       "source": "user-provided official v1.1 folder",
-      "source_url": "https://d2ufls9ug2ki79.cloudfront.net/uploaded/1797833337810-zipto_night_owl_v1.1.zip",
+      "source_url": "https://d2ufls9ug2ki79.cloudfront.net/uploaded/1797833337810-zippto_night_owl_v1.1.zip",
       "download_date": null,
       "row_count": null,
       "dataset_version": "v1.1"
@@ -63,7 +63,7 @@
       "size_bytes": 1172579,
       "sha256": "27f8a912c85715843d158ba13d9fd1bff4f69c5de262e88b216a5da3da02323a",
       "source": "user-provided official v1.1 folder",
-      "source_url": "https://d2ufls9ug2ki79.cloudfront.net/uploaded/1797833337810-zipto_night_owl_v1.1.zip",
+      "source_url": "https://d2ufls9ug2ki79.cloudfront.net/uploaded/1797833337810-zippto_night_owl_v1.1.zip",
       "download_date": null,
       "row_count": 42000,
       "dataset_version": "v1.1"
@@ -73,7 +73,7 @@
       "size_bytes": 1260629,
       "sha256": "93f293de82d980d78f0d2a9793a25604db3c3939819ba5575467c3433e50a721",
       "source": "user-provided official v1.1 folder",
-      "source_url": "https://d2ufls9ug2ki79.cloudfront.net/uploaded/1797833337810-zipto_night_owl_v1.1.zip",
+      "source_url": "https://d2ufls9ug2ki79.cloudfront.net/uploaded/1797833337810-zippto_night_owl_v1.1.zip",
       "download_date": null,
       "row_count": 42000,
       "dataset_version": "v1.1"
@@ -83,7 +83,7 @@
       "size_bytes": 36922116,
       "sha256": "edc4f4fe34450a0651fdc2e34a60a2aca5d440c7de36e5461391f58b191b643a",
       "source": "user-provided official v1.1 folder",
-      "source_url": "https://d2ufls9ug2ki79.cloudfront.net/uploaded/1797833337810-zipto_night_owl_v1.1.zip",
+      "source_url": "https://d2ufls9ug2ki79.cloudfront.net/uploaded/1797833337810-zippto_night_owl_v1.1.zip",
       "download_date": null,
       "row_count": 340249,
       "dataset_version": "v1.1"
@@ -93,7 +93,7 @@
       "size_bytes": 1811,
       "sha256": "182127572eda790da460d73f006decd3d777f2bfa7633bf92853fa56c13bb916",
       "source": "user-provided official v1.1 folder",
-      "source_url": "https://d2ufls9ug2ki79.cloudfront.net/uploaded/1797833337810-zipto_night_owl_v1.1.zip",
+      "source_url": "https://d2ufls9ug2ki79.cloudfront.net/uploaded/1797833337810-zippto_night_owl_v1.1.zip",
       "download_date": null,
       "row_count": null,
       "dataset_version": "v1.1"
@@ -103,7 +103,7 @@
       "size_bytes": 810,
       "sha256": "a26302af0458a483b89f3dcfd8d970adb097de0d5f43f3168236ec2bae2c2107",
       "source": "user-provided official v1.1 folder",
-      "source_url": "https://d2ufls9ug2ki79.cloudfront.net/uploaded/1797833337810-zipto_night_owl_v1.1.zip",
+      "source_url": "https://d2ufls9ug2ki79.cloudfront.net/uploaded/1797833337810-zippto_night_owl_v1.1.zip",
       "download_date": null,
       "row_count": null,
       "dataset_version": "v1.1"
@@ -113,7 +113,7 @@
       "size_bytes": 4094,
       "sha256": "08f1467ad0ae74ebe0b993a83b5646badde1343a4dbf73bbf1af531f36f2bfa9",
       "source": "user-provided official v1.1 folder",
-      "source_url": "https://d2ufls9ug2ki79.cloudfront.net/uploaded/1797833337810-zipto_night_owl_v1.1.zip",
+      "source_url": "https://d2ufls9ug2ki79.cloudfront.net/uploaded/1797833337810-zippto_night_owl_v1.1.zip",
       "download_date": null,
       "row_count": 240,
       "dataset_version": "v1.1"
@@ -123,7 +123,7 @@
       "size_bytes": 628,
       "sha256": "1cb786716e2d85a68eefa7f1b2af90df827f821b33f6dbe6423703759534adfc",
       "source": "user-provided official v1.1 folder",
-      "source_url": "https://d2ufls9ug2ki79.cloudfront.net/uploaded/1797833337810-zipto_night_owl_v1.1.zip",
+      "source_url": "https://d2ufls9ug2ki79.cloudfront.net/uploaded/1797833337810-zippto_night_owl_v1.1.zip",
       "download_date": null,
       "row_count": 28,
       "dataset_version": "v1.1"

@@ -1,4 +1,4 @@
-﻿# AI judgment log
+# AI judgment log
 
 ## 2026-12-24 — audit and cleaning
 - AI assistance: profiled source files, proposed duplicate and refund parsing, implemented DuckDB pipeline, and created SQL/Python validations.
@@ -8,3 +8,6 @@
 - Human decision: the user supplied the extracted v1.1 folder and directed that it be checked. The original dataset URL gave HTTP 403, so the extracted files were used and not modified.
 - Remaining uncertainty: Q6 asks net revenue after discounts; the cost sheet formula is `22%*(GMV-discount)+delivery_fee` and does not explicitly state whether refunds reduce revenue. This is marked pending in the metric contract, not silently decided.
 - No participant manual review or judgment is claimed beyond the explicit user direction and evidence recorded above.
+
+## Phases 3-4
+See [actual assistance, errors and corrections](AI_REVIEW_PHASES_3_4.md). The earlier 20-check sentence describes an intermediate development state; the Phase 2 final gate is 24 checks.

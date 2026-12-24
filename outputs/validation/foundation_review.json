@@ -1,0 +1,52 @@
+{
+  "status": "PASS",
+  "source_hashes_unchanged": true,
+  "counts": {
+    "source_rows": {
+      "before": 340249,
+      "after": 340249,
+      "unchanged": true
+    },
+    "duplicate_order_rows_removed": {
+      "before": 3702,
+      "after": 3702,
+      "unchanged": true
+    },
+    "raw_utc_timestamp_rows": {
+      "before": 102224,
+      "after": 102224,
+      "unchanged": true
+    },
+    "cleaned_delivered_orders": {
+      "before": 316981,
+      "after": 316981,
+      "unchanged": true
+    },
+    "refund_transactions_incorporated": {
+      "before": 10005,
+      "after": 10005,
+      "unchanged": true
+    },
+    "night_orders": {
+      "before": 29343,
+      "after": 29343,
+      "unchanged": true
+    },
+    "day_orders": {
+      "before": 287638,
+      "after": 287638,
+      "unchanged": true
+    },
+    "assigned_users": {
+      "before": 42000,
+      "after": 42000,
+      "unchanged": true
+    },
+    "assigned_users_zero_orders_since_launch": {
+      "before": 4420,
+      "after": 4420,
+      "unchanged": true
+    }
+  },
+  "metadata_change": "Official source URL corrected from zipto_night_owl to zippto_night_owl; source files not modified."
+}

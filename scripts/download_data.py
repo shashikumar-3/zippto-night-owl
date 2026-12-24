@@ -1,7 +1,7 @@
 ﻿from pathlib import Path
 from urllib.request import Request, urlopen
 
-URL = "https://d2ufls9ug2ki79.cloudfront.net/uploaded/1797833337810-zipto_night_owl_v1.1.zip"
+URL = "https://d2ufls9ug2ki79.cloudfront.net/uploaded/1797833337810-zippto_night_owl_v1.1.zip"
 DEST = Path(__file__).resolve().parents[1] / "data" / "raw" / "zippto_night_owl_v1.1.zip"
 
 

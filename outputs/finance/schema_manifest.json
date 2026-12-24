@@ -1,0 +1,132 @@
+{
+  "financial_ledger": {
+    "row_count": 173726,
+    "columns": [
+      {
+        "name": "entry_type",
+        "type": "VARCHAR"
+      },
+      {
+        "name": "order_id",
+        "type": "VARCHAR"
+      },
+      {
+        "name": "store_id",
+        "type": "VARCHAR"
+      },
+      {
+        "name": "city",
+        "type": "VARCHAR"
+      },
+      {
+        "name": "order_date_ist",
+        "type": "DATE"
+      },
+      {
+        "name": "hour_ist",
+        "type": "BIGINT"
+      },
+      {
+        "name": "hour_band",
+        "type": "VARCHAR"
+      },
+      {
+        "name": "launch_week",
+        "type": "INTEGER"
+      },
+      {
+        "name": "experiment_group",
+        "type": "VARCHAR"
+      },
+      {
+        "name": "order_count",
+        "type": "BIGINT"
+      },
+      {
+        "name": "gmv",
+        "type": "DECIMAL(18,2)"
+      },
+      {
+        "name": "refunds",
+        "type": "DECIMAL(18,2)"
+      },
+      {
+        "name": "discount",
+        "type": "DECIMAL(18,2)"
+      },
+      {
+        "name": "delivery_fee",
+        "type": "DECIMAL(18,2)"
+      },
+      {
+        "name": "rider_cost",
+        "type": "DECIMAL(18,2)"
+      },
+      {
+        "name": "packaging_cost",
+        "type": "DECIMAL(18,2)"
+      },
+      {
+        "name": "fixed_cost",
+        "type": "DECIMAL(38,12)"
+      },
+      {
+        "name": "net_gmv",
+        "type": "DECIMAL(19,2)"
+      },
+      {
+        "name": "goods_contribution_a",
+        "type": "DECIMAL(22,4)"
+      },
+      {
+        "name": "goods_contribution_b",
+        "type": "DECIMAL(23,4)"
+      },
+      {
+        "name": "variable_contribution_a",
+        "type": "DECIMAL(25,4)"
+      },
+      {
+        "name": "variable_contribution_b",
+        "type": "DECIMAL(26,4)"
+      },
+      {
+        "name": "contribution_a",
+        "type": "DECIMAL(38,12)"
+      },
+      {
+        "name": "contribution_b",
+        "type": "DECIMAL(38,12)"
+      }
+    ]
+  },
+  "store_nights": {
+    "row_count": 896,
+    "columns": [
+      {
+        "name": "store_id",
+        "type": "VARCHAR"
+      },
+      {
+        "name": "city",
+        "type": "VARCHAR"
+      },
+      {
+        "name": "night_date",
+        "type": "DATE"
+      },
+      {
+        "name": "launch_week",
+        "type": "INTEGER"
+      },
+      {
+        "name": "order_count",
+        "type": "BIGINT"
+      },
+      {
+        "name": "fixed_cost",
+        "type": "DECIMAL(18,2)"
+      }
+    ]
+  }
+}

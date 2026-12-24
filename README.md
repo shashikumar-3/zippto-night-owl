@@ -1,31 +1,29 @@
-﻿# Zippto Night Owl
+# Zippto Night Owl
 
-A reproducible data quality and cleaning project for Zippto's late-night delivery analysis. Phases 0–2 are complete. The project has not yet calculated final business answers, built the dashboard or written the CFO memo.
+Reproducible analysis of late-night grocery delivery. Phases 0–4 are complete: forensic cleaning, reconciled unit economics and all twelve official answers. Night delivery loses INR 21.52 per order under the literal cost sheet, or INR 24.36 after reducing the goods contribution base for refunds. The full 896-store-night calendar is charged in both cases.
 
-## Current verified data
+- [Twelve answers and executed SQL](reports/12_BUSINESS_ANSWERS.md)
+- [Financial methodology and assumptions](docs/FINANCIAL_METHODOLOGY.md)
+- [Machine-readable answer table](outputs/answers/answer_table.csv)
+- [Financial waterfalls and scenario outputs](outputs/finance/)
+- [Independent financial validation](outputs/validation/financial_checks.csv)
+- [Cleaning audit](docs/DATA_AUDIT.md)
+- [AI assistance and corrections](docs/AI_JUDGMENT_LOG.md)
 
-- 340,249 raw transaction rows.
-- 3,702 duplicate transaction event rows removed after city and timezone normalization.
-- 102,224 raw UTC-stamped rows converted to IST.
-- 316,981 unique cleaned delivered, non-test orders.
-- 42,000 experiment assignments retained, including users with zero orders.
-- 24 automated validation checks and 4 pytest checks pass.
+## Reproduce
 
-See `docs/DATA_AUDIT.md`, `docs/CLEANING_DECISIONS.md` and `docs/METRIC_CONTRACT.md` for evidence and definitions. The canonical local fact is `data/processed/cleaned_delivered_orders.parquet`.
-
-## Setup and run
-
-Place the extracted v1.1 source folder named `1797833337810-zippto_night_owl_v1.1` beside this README. Raw data and processed Parquet are excluded from Git.
+Place the unchanged official extracted v1.1 folder `1797833337810-zippto_night_owl_v1.1` in the project root. Source and customer-level Parquet stay local and are excluded from Git. The downloader's official URL is corrected; the earlier download failed and the user supplied extracted files.
 
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 .\.venv\Scripts\python.exe scripts\run_pipeline.py
+.\.venv\Scripts\python.exe scripts\run_analysis.py
 .\.venv\Scripts\python.exe -m pytest -q
 ```
 
-The downloader in `scripts/download_data.py` uses the official URL. In the current environment that endpoint returned HTTP 403; the supplied extracted files were used instead. The pipeline writes source hashes, audit tables, a row-by-row reconciliation ledger, a quality-impact table and the cleaned Parquet outputs.
+DuckDB uses 512 MB and one thread with local spills. No full-table Pandas or GPU processing. No additional dependencies were needed for Phases 3–4. Pinned versions are in requirements-lock.txt.
 
-## Scope boundary
+Canonical delivered facts: `data/processed/cleaned_delivered_orders.parquet`. Canonical finances: `data/processed/financial_ledger.parquet` plus its complete `store_nights.parquet` calendar. The financial ledger contains explicit zero-order-cost rows when required; always sum `order_count` for order volumes. Experiment filters show allocated shared costs, not causal treatment expenses.
 
-This repository currently covers environment setup, forensic data audit and cleaning/validation only. Unit economics, experiment inference, dashboard, forecast, chat and CFO report are future phases. Q6 refund treatment is explicitly flagged for review in the metric contract before margin is calculated.
+Phase 5 statistical experiment analysis, dashboard, forecast, chatbot and final CFO memo are not started. Refund accounting remains an explicitly documented two-scenario interpretation.

@@ -1,4 +1,4 @@
-﻿# Cleaning decisions
+# Cleaning decisions
 
 | ID | Decision | Evidence | Alternative rejected / risk | Confidence |
 |---|---|---|---|---|
@@ -12,3 +12,7 @@
 | C08 | Preserve unmodified extracted data in its supplied folder and keep customer-level files out of Git. | Hash manifest and unchanged-source validation. | No destructive replacement or publication of raw customer data. | High |
 
 Known limitations: source ZIP was not available via URL (403), but the supplied extracted v1.1 files were used. The folder's original download date is not available and is not claimed. No unresolved row is silently dropped or quarantined; source parse and city issues are zero.
+
+## Phase 3 foundation review
+
+Production transformations are now callable and directly tested. Conflicting delivered originals, orphan refunds, nonnegative refund amounts and inconsistent test flags fail closed before publication. Supported refund linkage is a terminal -R removal or an unchanged shared original ID; unsupported -R2 IDs are not guessed. Multiple partial refund events with distinguishable business fields are retained; indistinguishable repeated events cannot be proven separate without a source transaction ID. Actual v1.1 has one unique refund event per linked order. No source data/counts changed after this refactor. Hash validation now compares with the previous manifest before replacing it. Source URL spelling was corrected to zippto_night_owl.

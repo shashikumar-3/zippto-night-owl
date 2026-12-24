@@ -13,8 +13,8 @@ assigned_zero_order_users_preserved,PASS,4420,Assignment table includes users wi
 refund_transactions_counted_once,PASS,10005,Unique refund transaction count is reconciled to delivered originals.
 night_day_partition,PASS,"night [00:00,04:00); day otherwise",IST hour determines night/day.
 launch_boundary,PASS,2026-09-28 00:00 IST,Launch comparison is inclusive.
-synthetic_timezone_and_boundaries,PASS,4 UTC rollover/boundary cases,"00:00, 04:00 and launch boundary fixtures pass."
-synthetic_duplicate_refund_test_zero_user,PASS,"duplicate original, two refunds, test+refund and zero-order user",Small SQL fixtures verify key transaction and assignment edge cases.
+synthetic_timezone_and_boundaries,PASS,4 production boundary cases,Production normalization and classification used directly.
+synthetic_duplicate_refund_test_zero_user,PASS,"production duplicate, partial refund, test-refund and zero-user fixture",Unsupported suffix variants are separately rejected by pytest.
 independent_utc_count,PASS,102224,Independent Python CSV scan agrees with DuckDB regex count.
 customer_join_no_multiplication,PASS,316981,Customer ID is unique in customer dimension.
 assignment_join_no_multiplication,PASS,316981,Assignment key is unique; left-side zero-order users remain in assignment table.

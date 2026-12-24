@@ -1,0 +1,37 @@
+{
+  "status": "PASS",
+  "files_checked": 21,
+  "changed_files": [],
+  "sha256": {
+    "data\\processed\\cleaned_delivered_orders.parquet": "def2688805a44958cc2029eab2eb3ea410e7bae7b807240a3921c768ff195177",
+    "data\\processed\\cost_rider_by_hour.parquet": "6c96d50db3653b033bc471a292d57ddd3b45ae6da75a67c178e63bb2b21139a6",
+    "data\\processed\\customers.parquet": "52d35673de1fead2b7437aa70370737683b7ea2b446226fe7290d1b6fcdb5bb8",
+    "data\\processed\\experiment_assignment.parquet": "96b500e3536347d788cbbcbe1a7c329b873d173cf29227c737005b5c66e67bd7",
+    "data\\processed\\financial_ledger.parquet": "ad20b7955a8e296070ca4fba16d40ddb326cde3fd71071d792c55dcdaa2ed2f3",
+    "data\\processed\\riders.parquet": "4528e6a8e6e57a65f18f80f59c062419f6980f2c8409b0ef7a504b46826bdea0",
+    "data\\processed\\store_nights.parquet": "c495034eb0d213f153e5d6e2dd0f175076b8471ad3c3a8700e0b3c404e56389b",
+    "data\\processed\\stores.parquet": "97e322a06e8dbf6be6b643bad1e552ae180527cd3aca40a87a103de5003ef9f5",
+    "outputs\\answers\\answer_table.csv": "c0a2d9e1f1021166dd56cb94f4289428ab87f38c135ce87b8ff34baa5b551e13",
+    "outputs\\answers\\q01.csv": "81c91f73286bd861e100e5cbac043037d23afb175bab53cd663bb2accaa19580",
+    "outputs\\answers\\q02.csv": "e4035caa0efaeddc766d9b573fa0417d7a1540b1fa552e40244deee35e87c289",
+    "outputs\\answers\\q03.csv": "964c700e56f0af112ae42ea7b368a5413c39094f5e02bec05082b4759ba25d56",
+    "outputs\\answers\\q04.csv": "6ceaed6a6ff3fa17d58a62dbfb8d62a8805f446361df27c48cd012ca0bcdc16d",
+    "outputs\\answers\\q05.csv": "1cbb02ddf42ddf83adc55e826583245223a7b7b189da07ff7e93e06e7977d945",
+    "outputs\\answers\\q06.csv": "23d15cbbeef9f436da6fd962c553ea1f0e5808692ff3e7ac0d5f22de532a5cff",
+    "outputs\\answers\\q07.csv": "34090d4dce167457fedd6c146e29942af71bd8f51e690893dfd59278c2b24337",
+    "outputs\\answers\\q08.csv": "16d77c3915bbf5538f428d30b7bd9c204a1e7545e0578b2b5d81d59060c34d17",
+    "outputs\\answers\\q09.csv": "a78eae28f95fe927905a0a6eb00c2636a9e787875c6f533d635edf024d77a0b8",
+    "outputs\\answers\\q10.csv": "5a8eea29ac767df64429a2dd141e2048b11a25927e80c8d9315eaad160b07fac",
+    "outputs\\answers\\q11.csv": "b895cd0f797d6c2ec1693fa50d28747502e02f60c80bd56edbf955f5d153f88c",
+    "outputs\\answers\\q12.csv": "af48ae89ab9a6e61dd3f6a6621efbf4cae0113d02be32e30b6f52195624c8425"
+  },
+  "elapsed_seconds": {
+    "run_pipeline.py": 15.682,
+    "run_analysis.py": 28.251
+  },
+  "memory_limit": "512MB",
+  "threads": 1,
+  "processed_bytes": 16468029,
+  "temporary_bytes_at_end": 144110,
+  "peak_process_memory": "not measured"
+}

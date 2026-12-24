@@ -47,34 +47,38 @@ def run() -> dict:
     check("night_day_partition", con.execute("SELECT count(*) FROM clean WHERE (hour_ist<4) != (hour_band='night')").fetchone()[0] == 0, "night [00:00,04:00); day otherwise", "IST hour determines night/day.")
     check("launch_boundary", con.execute("SELECT count(*) FROM clean WHERE since_launch != (created_at_ist>=TIMESTAMP '2026-09-28 00:00:00')").fetchone()[0] == 0, "2026-09-28 00:00 IST", "Launch comparison is inclusive.")
 
-    # Boundary fixtures check timezone conversion and half-open intervals independent of source rows.
-    fixtures = con.execute("""
-      WITH x(label,utc_text,expected_ist,expected_band,expected_launch) AS (VALUES
-       ('pre_midnight','2026-09-27T18:29:59Z',TIMESTAMP '2026-09-27 23:59:59','day',false),
-       ('midnight','2026-09-27T18:30:00Z',TIMESTAMP '2026-09-28 00:00:00','night',true),
-       ('pre_04','2026-09-27T22:29:59Z',TIMESTAMP '2026-09-28 03:59:59','night',true),
-       ('at_04','2026-09-27T22:30:00Z',TIMESTAMP '2026-09-28 04:00:00','day',true))
-      SELECT count(*) FROM x WHERE (TRY_CAST(utc_text AS TIMESTAMPTZ) AT TIME ZONE 'Asia/Kolkata') != expected_ist
-       OR (CASE WHEN date_part('hour',expected_ist)<4 THEN 'night' ELSE 'day' END)!=expected_band
-       OR (expected_ist>=TIMESTAMP '2026-09-28 00:00:00')!=expected_launch
-    """).fetchone()[0]
-    check("synthetic_timezone_and_boundaries", fixtures == 0, "4 UTC rollover/boundary cases", "00:00, 04:00 and launch boundary fixtures pass.")
+    # Exercise the same production transformations, not an independent SQL imitation.
+    from .clean import normalize_events, build_clean_orders
+    def fixture_connection(rows):
+        fixture = duckdb.connect()
+        fixture.execute("SET TimeZone='UTC'")
+        fixture.execute("SET memory_limit='512MB'")
+        fixture.execute("SET threads=1")
+        fixture.execute("CREATE TABLE orders_raw(order_id VARCHAR,customer_id VARCHAR,store_id VARCHAR,rider_id VARCHAR,city VARCHAR,created_at VARCHAR,source_system VARCHAR,status VARCHAR,gmv VARCHAR,discount VARCHAR,delivery_fee VARCHAR,promo_code VARCHAR,promised_minutes VARCHAR,delivered_minutes VARCHAR,is_test VARCHAR)")
+        fixture.executemany("INSERT INTO orders_raw VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)", rows)
+        normalize_events(fixture)
+        build_clean_orders(fixture)
+        return fixture
 
-    semantic_fixture = con.execute("""
-      WITH tx(txid,base_id,kind,amount,is_test,signature) AS (VALUES
-        ('A','A','DELIVERED',500.0,false,'same'),('A','A','DELIVERED',500.0,false,'same'),
-        ('A-R','A','REFUNDED',-100.0,false,'part1'),('A-R2','A','REFUNDED',-50.0,false,'part2'),
-        ('B','B','DELIVERED',100.0,true,'test'),('B-R','B','REFUNDED',-100.0,true,'test-refund')),
-      originals AS (SELECT base_id,amount FROM tx WHERE kind='DELIVERED' AND NOT is_test QUALIFY row_number() OVER(PARTITION BY base_id,signature ORDER BY txid)=1),
-      refunds AS (SELECT base_id,sum(abs(amount)) refund FROM tx WHERE kind='REFUNDED' GROUP BY base_id),
-      assigned(customer_id) AS (VALUES ('A'),('B'),('ZERO')),
-      activity AS (SELECT a.customer_id,count(o.base_id) orders FROM assigned a LEFT JOIN originals o ON a.customer_id=o.base_id GROUP BY a.customer_id)
-      SELECT (SELECT count(*) FROM originals WHERE base_id='A')=1
-        AND (SELECT refund FROM refunds WHERE base_id='A')=150
-        AND (SELECT count(*) FROM originals WHERE base_id='B')=0
-        AND (SELECT orders FROM activity WHERE customer_id='ZERO')=0
-    """).fetchone()[0]
-    check("synthetic_duplicate_refund_test_zero_user", semantic_fixture, "duplicate original, two refunds, test+refund and zero-order user", "Small SQL fixtures verify key transaction and assignment edge cases.")
+    def sample(id,ts,amount='500',status='DELIVERED',test='false',source='app'):
+        return (id,'C','S','R','Bangalore',ts,source,status,amount,'0','0',None,'10','9',test)
+
+    boundary_rows=[sample(str(i),ts,source='legacy_pos') for i,ts in enumerate([
+        '2026-09-27T18:29:59Z','2026-09-27T18:30:00Z',
+        '2026-09-27T22:29:59Z','2026-09-27T22:30:00Z'])]
+    with fixture_connection(boundary_rows) as fixture:
+        actual=fixture.execute("SELECT created_at_ist::VARCHAR,hour_band,since_launch FROM cleaned_orders ORDER BY order_id").fetchall()
+    expected=[('2026-09-27 23:59:59','day',False),('2026-09-28 00:00:00','night',True),
+              ('2026-09-28 03:59:59','night',True),('2026-09-28 04:00:00','day',True)]
+    check('synthetic_timezone_and_boundaries',actual==expected,'4 production boundary cases','Production normalization and classification used directly.')
+    semantic_rows=[sample('A','2026-09-28 00:00:00'),sample('A','2026-09-27T18:30:00Z',source='legacy_pos'),
+       sample('A-R','2026-09-28 00:00:00','-100','REFUNDED'),sample('A-R','2026-09-28 01:00:00','-50','REFUNDED'),
+       sample('B','2026-09-28 00:00:00',test='true'),sample('B-R','2026-09-28 00:00:00','-100','REFUNDED','true')]
+    with fixture_connection(semantic_rows) as fixture:
+        actual=fixture.execute('SELECT order_id,refunded_gmv,net_gmv,refund_transaction_count FROM cleaned_orders').fetchall()
+        zero=fixture.execute("SELECT count(o.order_id) FROM (VALUES ('ZERO')) a(customer_id) LEFT JOIN cleaned_orders o USING(customer_id)").fetchone()[0]
+    check('synthetic_duplicate_refund_test_zero_user',actual==[('A',150,350,2)] and zero==0,
+          'production duplicate, partial refund, test-refund and zero-user fixture','Unsupported suffix variants are separately rejected by pytest.')
 
     # Independent UTC-row count: standard-library CSV scan, separate from DuckDB SQL count.
     with (SOURCE_DIR / "orders.csv").open(encoding="utf-8", newline="") as f:

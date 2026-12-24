@@ -1,0 +1,6 @@
+{
+  "passed": 148,
+  "failed": 0,
+  "financial_tolerance_inr": "0.000001",
+  "method": "Python streaming Decimal, independent source CSV deduplication using disk-backed SQLite, independently enumerated calendar"
+}

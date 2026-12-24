@@ -34,42 +34,8 @@ def _write_query_csv(con, query: str, path) -> None:
     con.execute(f"COPY ({query}) TO '{str(path).replace(chr(39), chr(39)*2)}' (HEADER, DELIMITER ',')")
 
 
-def run() -> dict:
-    for directory in (AUDIT_DIR, VALIDATION_DIR, DATA_DIR / "processed", TEMP_DIR):
-        directory.mkdir(parents=True, exist_ok=True)
-    started = datetime.now(timezone.utc)
-    con = duckdb.connect()
-    con.execute(f"SET memory_limit='{DUCKDB_MEMORY_LIMIT}'")
-    con.execute(f"SET threads={DUCKDB_THREADS}")
-    con.execute(f"SET temp_directory='{str(TEMP_DIR).replace(chr(39), chr(39)*2)}'")
-    con.execute("SET TimeZone='UTC'")
-
-    # all_varchar preserves source values for audit and avoids implicit mixed-zone coercion.
-    for table, filename in (("orders_raw", "orders.csv"), ("customers", "customers.csv"),
-                            ("stores", "stores.csv"), ("riders", "riders.csv"),
-                            ("assignments", "experiment_assignment.csv"),
-                            ("rider_costs", "cost_rider_by_hour.csv")):
-        con.execute(f"CREATE TABLE {table} AS SELECT * FROM read_csv('{_csv(filename)}', all_varchar=true)")
-
-    # File manifest and full-file SHA-256 values.
-    manifest = []
-    for path in sorted(SOURCE_DIR.iterdir()):
-        if path.is_file():
-            digest = _sha256(path)
-            row_count = None
-            if path.suffix.lower() == ".csv":
-                row_count = con.execute(
-                    f"SELECT count(*) FROM read_csv('{_csv(path.name)}', all_varchar=true)"
-                ).fetchone()[0]
-            manifest.append({"filename": path.name, "size_bytes": path.stat().st_size,
-                             "sha256": digest, "source": "user-provided official v1.1 folder",
-                             "source_url": "https://d2ufls9ug2ki79.cloudfront.net/uploaded/1797833337810-zipto_night_owl_v1.1.zip",
-                             "download_date": None, "row_count": row_count,
-                             "dataset_version": "v1.1"})
-    (AUDIT_DIR / "source_manifest.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
-
-    # Row numbers are source-order lineage references. A duplicate event is identified after
-    # timezone and city normalization, because the source duplicated some records across systems.
+def normalize_events(con):
+    """Normalize timestamps/cities and rank complete business-event duplicates."""
     con.execute(f"""
         CREATE TABLE order_rows AS
         SELECT row_number() OVER ()::BIGINT AS raw_row_id, *
@@ -108,6 +74,106 @@ def run() -> dict:
       FROM normalized
     """)
 
+
+def build_clean_orders(con):
+    """Link supported refund IDs, aggregate refunds and retain non-test deliveries."""
+    con.execute("""
+      CREATE TABLE deduplicated AS
+      SELECT * EXCLUDE(event_copy_number) FROM event_ranked WHERE event_copy_number=1
+    """)
+    con.execute("""
+      CREATE TABLE refund_rows AS
+      SELECT *, regexp_replace(order_id, '-R$', '') AS original_order_id,
+             abs(gmv_num) AS refund_amount
+      FROM deduplicated WHERE upper(trim(status))='REFUNDED'
+    """)
+    # Fail closed on unsupported IDs, conflicting originals or invalid refund amounts.
+    conflicts = con.execute("SELECT count(*) FROM (SELECT order_id FROM deduplicated WHERE status='DELIVERED' GROUP BY 1 HAVING count(*)>1)").fetchone()[0]
+    orphans = con.execute("SELECT count(*) FROM refund_rows r LEFT JOIN deduplicated o ON r.original_order_id=o.order_id AND o.status='DELIVERED' WHERE o.order_id IS NULL OR r.gmv_num>=0 OR r.gmv_num IS NULL OR r.test_flag<>o.test_flag").fetchone()[0]
+    if conflicts or orphans:
+        raise ValueError(f"Conflicting originals={conflicts}; unresolved/invalid refunds={orphans}. Review source semantics before cleaning.")
+    con.execute("""
+      CREATE TABLE refund_agg AS
+      SELECT original_order_id AS order_id, sum(refund_amount) AS refunded_gmv,
+             count(*) AS refund_transaction_count,
+             count(*) FILTER (WHERE refund_amount IS NULL OR refund_amount<=0) AS invalid_refund_rows
+      FROM refund_rows GROUP BY original_order_id
+    """)
+    con.execute("""
+      CREATE TABLE retained_orders AS
+      SELECT d.*, coalesce(r.refunded_gmv,0) AS refunded_gmv,
+             coalesce(r.refund_transaction_count,0) AS refund_transaction_count,
+             coalesce(r.invalid_refund_rows,0) AS invalid_refund_rows
+      FROM deduplicated d LEFT JOIN refund_agg r USING(order_id)
+      WHERE upper(trim(d.status))='DELIVERED' AND NOT d.test_flag
+    """)
+    # A delivered order identifier must map to one retained original transaction.
+    con.execute("""
+      CREATE TABLE cleaned_orders AS
+      SELECT raw_row_id, order_id, 'DELIVERED' AS status, customer_id, store_id, rider_id, city AS city_raw,
+             city_canonical AS city, created_at AS created_at_raw, source_system,
+             created_at_ist, CAST(created_at_ist AS DATE) AS order_date_ist,
+             date_part('hour', created_at_ist)::INTEGER AS hour_ist,
+             CASE WHEN date_part('hour',created_at_ist)<4 THEN 'night' ELSE 'day' END AS hour_band,
+             created_at_ist >= TIMESTAMP '2026-09-28 00:00:00' AS since_launch,
+             CAST(floor(date_diff('day', TIMESTAMP '2026-09-28 00:00:00', created_at_ist)/7.0)+1 AS INTEGER) AS launch_week,
+             gmv_num AS gmv, discount_num AS discount, delivery_fee_num AS delivery_fee,
+             promised_minutes_num AS promised_minutes, delivered_minutes_num AS delivered_minutes,
+             CASE WHEN delivered_minutes_num IS NULL OR promised_minutes_num IS NULL THEN NULL
+                  ELSE delivered_minutes_num<=promised_minutes_num END AS on_time,
+             refunded_gmv, refund_transaction_count, invalid_refund_rows,
+             gmv_num-refunded_gmv AS net_gmv,
+             CASE WHEN created_at_ist IS NULL OR city_canonical IS NULL THEN TRUE ELSE FALSE END AS needs_review
+      FROM retained_orders
+    """)
+
+
+def run() -> dict:
+    for directory in (AUDIT_DIR, VALIDATION_DIR, DATA_DIR / "processed", TEMP_DIR):
+        directory.mkdir(parents=True, exist_ok=True)
+    # Compare against the prior manifest BEFORE replacing it; a fresh manifest alone
+    # would only verify that files stayed unchanged during this single run.
+    manifest_path = AUDIT_DIR / "source_manifest.json"
+    if manifest_path.exists():
+        previous = json.loads(manifest_path.read_text(encoding="utf-8"))
+        for entry in previous:
+            if _sha256(SOURCE_DIR / entry["filename"]) != entry["sha256"]:
+                raise ValueError("Source checksum changed: " + entry["filename"])
+    started = datetime.now(timezone.utc)
+    con = duckdb.connect()
+    con.execute(f"SET memory_limit='{DUCKDB_MEMORY_LIMIT}'")
+    con.execute(f"SET threads={DUCKDB_THREADS}")
+    con.execute(f"SET temp_directory='{str(TEMP_DIR).replace(chr(39), chr(39)*2)}'")
+    con.execute("SET TimeZone='UTC'")
+
+    # all_varchar preserves source values for audit and avoids implicit mixed-zone coercion.
+    for table, filename in (("orders_raw", "orders.csv"), ("customers", "customers.csv"),
+                            ("stores", "stores.csv"), ("riders", "riders.csv"),
+                            ("assignments", "experiment_assignment.csv"),
+                            ("rider_costs", "cost_rider_by_hour.csv")):
+        con.execute(f"CREATE TABLE {table} AS SELECT * FROM read_csv('{_csv(filename)}', all_varchar=true)")
+
+    # File manifest and full-file SHA-256 values.
+    manifest = []
+    for path in sorted(SOURCE_DIR.iterdir()):
+        if path.is_file():
+            digest = _sha256(path)
+            row_count = None
+            if path.suffix.lower() == ".csv":
+                row_count = con.execute(
+                    f"SELECT count(*) FROM read_csv('{_csv(path.name)}', all_varchar=true)"
+                ).fetchone()[0]
+            manifest.append({"filename": path.name, "size_bytes": path.stat().st_size,
+                             "sha256": digest, "source": "user-provided official v1.1 folder",
+                             "source_url": "https://d2ufls9ug2ki79.cloudfront.net/uploaded/1797833337810-zippto_night_owl_v1.1.zip",
+                             "download_date": None, "row_count": row_count,
+                             "dataset_version": "v1.1"})
+    (AUDIT_DIR / "source_manifest.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
+
+    # Row numbers are source-order lineage references. A duplicate event is identified after
+    # timezone and city normalization, because the source duplicated some records across systems.
+    normalize_events(con)
+
     # Audit profiles, actual schema and compact categorical / numeric checks.
     profiles = []
     for table, filename in (("orders_raw", "orders.csv"), ("customers", "customers.csv"),
@@ -143,50 +209,7 @@ def run() -> dict:
     if bad_store_cities:
         raise ValueError(f"City mapping does not match store dimension: {bad_store_cities}")
 
-    con.execute("""
-      CREATE TABLE deduplicated AS
-      SELECT * EXCLUDE(event_copy_number) FROM event_ranked WHERE event_copy_number=1
-    """)
-    con.execute("""
-      CREATE TABLE refund_rows AS
-      SELECT *, regexp_replace(order_id, '-R$', '') AS original_order_id,
-             abs(gmv_num) AS refund_amount
-      FROM deduplicated WHERE upper(trim(status))='REFUNDED'
-    """)
-    con.execute("""
-      CREATE TABLE refund_agg AS
-      SELECT original_order_id AS order_id, sum(refund_amount) AS refunded_gmv,
-             count(*) AS refund_transaction_count,
-             count(*) FILTER (WHERE refund_amount IS NULL OR refund_amount<=0) AS invalid_refund_rows
-      FROM refund_rows GROUP BY original_order_id
-    """)
-    con.execute("""
-      CREATE TABLE retained_orders AS
-      SELECT d.*, coalesce(r.refunded_gmv,0) AS refunded_gmv,
-             coalesce(r.refund_transaction_count,0) AS refund_transaction_count,
-             coalesce(r.invalid_refund_rows,0) AS invalid_refund_rows
-      FROM deduplicated d LEFT JOIN refund_agg r USING(order_id)
-      WHERE upper(trim(d.status))='DELIVERED' AND NOT d.test_flag
-    """)
-    # A delivered order identifier must map to one retained original transaction.
-    con.execute("""
-      CREATE TABLE cleaned_orders AS
-      SELECT raw_row_id, order_id, 'DELIVERED' AS status, customer_id, store_id, rider_id, city AS city_raw,
-             city_canonical AS city, created_at AS created_at_raw, source_system,
-             created_at_ist, CAST(created_at_ist AS DATE) AS order_date_ist,
-             date_part('hour', created_at_ist)::INTEGER AS hour_ist,
-             CASE WHEN date_part('hour',created_at_ist)<4 THEN 'night' ELSE 'day' END AS hour_band,
-             created_at_ist >= TIMESTAMP '2026-09-28 00:00:00' AS since_launch,
-             CAST(floor(date_diff('day', TIMESTAMP '2026-09-28 00:00:00', created_at_ist)/7.0)+1 AS INTEGER) AS launch_week,
-             gmv_num AS gmv, discount_num AS discount, delivery_fee_num AS delivery_fee,
-             promised_minutes_num AS promised_minutes, delivered_minutes_num AS delivered_minutes,
-             CASE WHEN delivered_minutes_num IS NULL OR promised_minutes_num IS NULL THEN NULL
-                  ELSE delivered_minutes_num<=promised_minutes_num END AS on_time,
-             refunded_gmv, refund_transaction_count, invalid_refund_rows,
-             gmv_num-refunded_gmv AS net_gmv,
-             CASE WHEN created_at_ist IS NULL OR city_canonical IS NULL THEN TRUE ELSE FALSE END AS needs_review
-      FROM retained_orders
-    """)
+    build_clean_orders(con)
 
     # Every raw transaction row is assigned exactly one exclusive disposition.
     con.execute("""

@@ -1,6 +1,6 @@
-﻿# Metric contract for Phases 0–2
+# Metric contract for Phases 0-4
 
-All definitions below follow `questions.md`. These are metric contracts; final grouped answer SQL is deferred to Phase 3 and later.
+All definitions below follow `questions.md`. Executed queries are in sql/q01.sql through sql/q12.sql. See FINANCIAL_METHODOLOGY.md for current financial definitions.
 
 ## Shared definitions
 - Canonical fact: `data/processed/cleaned_delivered_orders.parquet`; one row per delivered non-test original order. `raw_row_id` points to the source row.
@@ -29,5 +29,6 @@ The later experiment readout must evaluate assigned users, randomization balance
 
 Dashboard order, GMV, AOV, margin/order, repeat and on-time metrics should use the canonical source and expose city, hour band, week and experiment group filters. Experiment filters must left join from assignment, not remove users without orders.
 
-## Pending Phase 3 decision
-Question 6 wording says “net revenue after discounts,” while the supplied cost sheet gives `22% * (GMV - discount) + delivery_fee` and does not explicitly say whether refunds reduce revenue. The source question separately calls net GMV “GMV minus refunds.” Before margin SQL, document whether refunds are deducted from revenue base or reported as a separate adjustment; compare both if the brief's wording remains ambiguous. The other cost inputs and night-store schedule are explicit in the cost sheet.
+## Phase 3 resolution
+
+A is the primary literal formula: 0.22*(GMV-discount)+delivery_fee. B is the refund-adjusted sensitivity: 0.22*(GMV-discount-refunded_gmv)+delivery_fee. Both subtract rider, packaging and the entire eligible store-night calendar. Source evidence does not make refund accounting certain, so both answers remain visible. This supersedes pending financial wording in the historical table above. Net GMV always subtracts refunds. Q6/Q7 sum contribution in the canonical financial ledger and divide by sum(order_count). Q7 ranks margin PER ORDER, not total loss. Q10 includes all removed transaction copies including refund and cancellation duplicates.

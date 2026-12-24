@@ -1,0 +1,10 @@
+{
+  "foundation_checks_passed": 24,
+  "financial_checks_passed": 148,
+  "pytest_passed": 15,
+  "failed": 0,
+  "pytest_elapsed_seconds": 1.23,
+  "maximum_independent_numeric_difference": "2.75060083251E-14",
+  "reproducibility_status": "PASS",
+  "reproducible_files": 21
+}
