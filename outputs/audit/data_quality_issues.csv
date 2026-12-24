@@ -1,0 +1,12 @@
+issue_id,issue,affected_raw_rows,fix_or_treatment
+DQ01,"duplicate events across identical, city-variant and UTC/IST representations",3702,keep first row by source order after canonical city/time comparison; retain distinct refund events
+DQ02,timestamp UTC representations,102224,legacy_pos Z-offset timestamp converted to IST; app timestamps parsed as IST wall time
+DQ03,"noncanonical raw city labels (case, whitespace or alias)",102359,explicit alias map to the four store-dimension city names
+DQ04,test rows,917,excluded from delivered analytical orders based on is_test
+DQ05,non-delivered non-refund rows,8793,preserved in ledger; excluded from delivered analytical view
+DQ06,uncanonical city rows,0,zero; all source city values mapped
+DQ07,timestamp parse failures,0,zero; source_system rules parse all rows
+DQ08,orders missing customer dimension row,917,all 917 are flagged test records; none remain in delivered analysis
+DQ09,negative refund rows,10128,"preserved, deduplicated by transaction event and linked by stripping -R suffix"
+DQ10,city/store mismatches,0,zero; store dimension confirms city mapping
+DQ11,invalid numeric or delivery-duration fields,0,zero; do not impute

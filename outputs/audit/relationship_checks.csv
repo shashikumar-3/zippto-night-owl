@@ -1,0 +1,8 @@
+check,affected_rows
+orders_missing_customer,917
+orders_missing_store,0
+orders_missing_rider,0
+assignment_duplicate_customers,0
+assignment_customers_missing_dimension,0
+refund_order_without_delivered_original,0
+retained_order_duplicate_ids,0

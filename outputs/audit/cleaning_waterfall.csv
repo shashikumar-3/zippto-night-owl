@@ -1,0 +1,6 @@
+disposition,raw_rows
+excluded_non_delivered,8661
+excluded_test_record,900
+refund_transaction_incorporated,10005
+removed_duplicate_event,3702
+retained_delivered_order,316981

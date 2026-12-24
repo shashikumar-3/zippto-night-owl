@@ -1,0 +1,25 @@
+check,status,observed,detail
+row_reconciliation_balances,PASS,raw=340249; ledger=340249,Each raw row receives exactly one disposition.
+cleaned_order_ids_unique,PASS,rows=316981; distinct_ids=316981,One analytical row per delivered order ID.
+delivered_orders_only,PASS,status=DELIVERED for every row,Canonical dataset contains only DELIVERED source records.
+test_orders_excluded,PASS,0,No source test order ID is in the delivered analytical data.
+city_domain_valid,PASS,only four canonical cities,Mappings are checked against stores.csv.
+timestamp_parse_complete,PASS,0,No silent timestamp parse failures.
+utc_rows_counted_preclean,PASS,102224,UTC count is computed from raw rows before deduplication.
+duplicates_match_ledger,PASS,3702,Duplicate removal count matches exclusive ledger disposition.
+net_gmv_reconciles,PASS,all rows satisfy net=gmv-refund,Refund amount is stored positive and subtracted once.
+assignments_preserved,PASS,42000,"All assigned users, including users with zero orders, are retained."
+assigned_zero_order_users_preserved,PASS,4420,Assignment table includes users with no delivered order since launch.
+refund_transactions_counted_once,PASS,10005,Unique refund transaction count is reconciled to delivered originals.
+night_day_partition,PASS,"night [00:00,04:00); day otherwise",IST hour determines night/day.
+launch_boundary,PASS,2026-09-28 00:00 IST,Launch comparison is inclusive.
+synthetic_timezone_and_boundaries,PASS,4 UTC rollover/boundary cases,"00:00, 04:00 and launch boundary fixtures pass."
+synthetic_duplicate_refund_test_zero_user,PASS,"duplicate original, two refunds, test+refund and zero-order user",Small SQL fixtures verify key transaction and assignment edge cases.
+independent_utc_count,PASS,102224,Independent Python CSV scan agrees with DuckDB regex count.
+customer_join_no_multiplication,PASS,316981,Customer ID is unique in customer dimension.
+assignment_join_no_multiplication,PASS,316981,Assignment key is unique; left-side zero-order users remain in assignment table.
+store_join_no_multiplication,PASS,316981,Store ID is unique in store dimension.
+rider_join_no_multiplication,PASS,316981,Rider ID is unique in rider dimension.
+critical_missing_values_accounted,PASS,"(0, 0, 0, 0, 0)",Critical identifiers and GMV are non-null; timing fields are separately counted.
+source_checksum_manifest_present,PASS,9,All source files have SHA-256 entries.
+raw_sources_unchanged,PASS,9,Current source checksums match the run manifest.

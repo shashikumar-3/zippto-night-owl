@@ -1,0 +1,10 @@
+﻿# AI judgment log
+
+## 2026-12-24 — audit and cleaning
+- AI assistance: profiled source files, proposed duplicate and refund parsing, implemented DuckDB pipeline, and created SQL/Python validations.
+- Evidence checked: README/questions and cost files; raw timestamp patterns by `source_system`; repeated transaction groups; store/city dimensions; refund IDs and amounts; source row counts and checksums.
+- Actual initial implementation error: first draft deduplicated only byte-identical source rows and linked refund IDs directly to `order_id`. A first execution showed cleaned delivered IDs still repeated; inspection showed duplicate copies differ only by UTC/IST representation or city spelling, and refund IDs end in `-R`. The duplicate rule was changed to compare normalized business fields and the refund key was changed to the base order ID. The final ledger balanced and the duplicate, refund and key uniqueness checks passed.
+- A second actual implementation error: a test expected one row per order before recognizing the duplicate event treatment; the failed validation was retained during development, diagnosed against example rows, and fixed using evidence. Final result passes 20 quality checks and 4 pytest tests.
+- Human decision: the user supplied the extracted v1.1 folder and directed that it be checked. The original dataset URL gave HTTP 403, so the extracted files were used and not modified.
+- Remaining uncertainty: Q6 asks net revenue after discounts; the cost sheet formula is `22%*(GMV-discount)+delivery_fee` and does not explicitly state whether refunds reduce revenue. This is marked pending in the metric contract, not silently decided.
+- No participant manual review or judgment is claimed beyond the explicit user direction and evidence recorded above.

@@ -1,0 +1,15 @@
+﻿.venv/
+__pycache__/
+.pytest_cache/
+*.py[cod]
+.env
+*.duckdb
+*.wal
+.tmp/*
+data/raw/*
+data/processed/*
+data/quarantine/*
+1797833337810-zippto_night_owl_v1.1/
+outputs/**/*.parquet
+outputs/audit/row_reconciliation.csv
+outputs/audit/refund_reconciliation.csv

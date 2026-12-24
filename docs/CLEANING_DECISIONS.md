@@ -1,0 +1,14 @@
+﻿# Cleaning decisions
+
+| ID | Decision | Evidence | Alternative rejected / risk | Confidence |
+|---|---|---|---|---|
+| C01 | Parse `legacy_pos` `Z` timestamps as UTC then convert to IST. Parse `app` offset-free strings as IST wall time. | Raw `created_at` forms and `source_system` agree: all 102,224 `legacy_pos` rows end in `Z`; 238,025 `app` rows have no zone suffix. | Treating both as the same timezone would move 17,710 night/day labels and 201 launch flags. | High |
+| C02 | Canonicalize city strings with explicit aliases: Bangalore/BLR/Bengaluru → Bengaluru; Bombay/Mumbai → Mumbai; Gurgaon/Gurugram → Gurugram; Hyd/Hyderabad → Hyderabad. | All canonical names exist in `stores.csv`; order/store and order/customer city checks have zero disagreement. | Unknown values are not guessed; none occur. | High |
+| C03 | Define a duplicate event using business fields after timestamp and city normalization, keeping the lowest source row ID. | The 3,702 repeated transaction event rows match after normalizing UTC/IST and city variants; duplicates appear in delivered, refund and cancelled statuses. | Dropping every repeated order ID would erase legitimate refund transactions. Exact-string-only dedupe misses cross-system clones. | High |
+| C04 | Keep refund rows as transactions; link IDs ending `-R` to the base order ID; sum unique absolute negative GMV once. | `questions.md` says refunds are separate negative rows linked by `order_id`; actual IDs show `-R` suffix. Every refund row is negative and status REFUNDED. | Deleting them or joining without suffix removal misstates refunds. Partial refunds with different transaction IDs remain separate. | High |
+| C05 | Exclude only `is_test` true rows from delivered analysis. | 917 source rows marked test; 900 unique ledger dispositions after duplicate removal. | Do not infer test status from low values, odd time or missing customer alone. | High |
+| C06 | Use exactly `status='DELIVERED'` for official delivered-order facts; preserve other source rows in the ledger. | README/questions define delivered orders and source status values. | Cancelled or refunded rows are not delivered orders. | High |
+| C07 | Keep all assigned users and their groups in a separate Parquet dimension. | 42,000 unique assignment rows, assignment date Sep 28, no duplicate/conflict and all dimension references resolve. | Inner joining from orders would erase zero-order users and bias experiment rates. | High |
+| C08 | Preserve unmodified extracted data in its supplied folder and keep customer-level files out of Git. | Hash manifest and unchanged-source validation. | No destructive replacement or publication of raw customer data. | High |
+
+Known limitations: source ZIP was not available via URL (403), but the supplied extracted v1.1 files were used. The folder's original download date is not available and is not claimed. No unresolved row is silently dropped or quarantined; source parse and city issues are zero.
