@@ -1,8 +1,23 @@
 """Public aggregate-only Night Operations Command Center."""
+import importlib
+import inspect
 import streamlit as st
 import plotly.graph_objects as go
 from dashboard.logic import load,filtered,kpis,exact_repeat,grouped
-from dashboard.ask import answer as answer_question
+import dashboard.ask as ask_module
+
+def answer_question(question, context=None):
+ """Refresh a stale Ask module after Streamlit hot reload, preserving context."""
+ global ask_module
+ target=ask_module.answer
+ try:
+  supports_context='context' in inspect.signature(target).parameters
+ except (TypeError,ValueError):
+  supports_context=False
+ if not supports_context:
+  ask_module=importlib.reload(ask_module)
+  target=ask_module.answer
+ return target(question,context)
 st.set_page_config(page_title='Zippto Night Operations',layout='wide')
 st.markdown('<style>.stApp{background:#071426;color:#edf4ff}.block-container{max-width:1500px}h1,h2,h3{color:#edf4ff}[data-testid="stMetric"]{background:#10233b;border-radius:10px;padding:12px}</style>',unsafe_allow_html=True)
 st.caption('ZIP P TO / OPERATIONS INTELLIGENCE');st.title('Night Operations Command Center')

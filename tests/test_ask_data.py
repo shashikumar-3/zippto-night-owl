@@ -215,3 +215,21 @@ def test_chat_interface_history_followup_and_clear():
     app.button(key='suggest_0').click().run()
     assert 'exp_core_metrics.csv' in app.session_state['ask_history'][0]['response']['source']
     assert any(metric.label=='Night order frequency uplift' and metric.value=='+14.85%' for metric in app.metric)
+
+
+def test_stale_one_argument_module_callable_is_reloaded():
+    from pathlib import Path
+    import importlib
+    import dashboard.ask as ask_module
+    from streamlit.testing.v1 import AppTest
+    # Simulate a stale callable object left behind by a module reload.
+    app=AppTest.from_file(Path(__file__).resolve().parents[1]/'streamlit_app.py',default_timeout=20).run()
+    app.run()
+    import streamlit_app
+    old=ask_module.answer
+    ask_module.answer=lambda question: old(question)
+    try:
+        response=streamlit_app.answer_question('night orders in Bengaluru',{'status':'answer','question':'night orders in Mumbai'})
+        assert response['status']=='answer'
+    finally:
+        importlib.reload(ask_module)
