@@ -119,3 +119,16 @@ def test_key_disable_switch_does_not_return_key(monkeypatch):
     monkeypatch.setenv('ZIPTO_DISABLE_GEMINI','1')
     from dashboard.gemini_client import api_key
     assert api_key()==''
+
+def test_streamlit_gemini_path_and_scenario_b_follow_up_with_mock(monkeypatch):
+    import importlib
+    app=importlib.import_module('streamlit_app')
+    base=_validate({**BASE,'metric':'experiment_variable_contribution','analytical_intent':'experiment','scenario':'A','hour_band':'night','ranking_direction':'none'})
+    monkeypatch.setattr(app,'extract_intent',lambda question,context=None:base)
+    first=app.answer_question('Is free night delivery profitable?')
+    assert first['status']=='answer' and '12.48' in first['answer']
+    assert first['_assistant_mode']=='Gemini intent + validated aggregate engine'
+    context={**first,'question':'Is free night delivery profitable?'}
+    follow=app.answer_question('What about Scenario B?',context)
+    assert follow['status']=='answer' and '12.73' in follow['answer']
+    assert follow['scenario']=='B'

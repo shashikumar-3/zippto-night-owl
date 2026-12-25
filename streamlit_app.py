@@ -1,16 +1,16 @@
 """Public aggregate-only Night Operations Command Center."""
 import importlib
 import inspect
+import re
 import streamlit as st
 import plotly.graph_objects as go
 from dashboard.logic import load,filtered,kpis,exact_repeat,grouped
-import dashboard.ask as ask_module
 from dashboard.gemini_client import extract_intent
 from dashboard.intent_engine import execute as execute_intent
 
 def answer_question(question, context=None):
  """Refresh a stale Ask module after Streamlit hot reload, preserving context."""
- global ask_module
+ ask_module=importlib.import_module('dashboard.ask')
  target=ask_module.answer
  try:
   supports_context='context' in inspect.signature(target).parameters
@@ -53,7 +53,7 @@ def chart(fig,title):
  st.plotly_chart(fig,width='stretch')
 try:
  cube=load('cube.csv');hours=load('hour_cube.csv');cities=sorted({r['city'] for r in cube})
-except (OSError,ValueError) as e:
+except (OSError,ValueError):
  st.error('Public dashboard assets are missing or invalid. Run the offline export and include dashboard/data in the deployment.');st.stop()
 with st.sidebar:
  st.header('Operational filters')
