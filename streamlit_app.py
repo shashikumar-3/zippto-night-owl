@@ -134,18 +134,41 @@ elif page=='Demand Forecast':
   st.caption('Moving average was selected by chronological rolling-origin backtests. Only eight post-launch weeks and four aligned residual blocks are available. Fixed costs assume all eligible stores operate for 28 nights; the interval omits model and policy uncertainty. Scenario A/B are accounting sensitivities, not causal predictions.')
  st.subheader('Backtest comparison');st.dataframe(load('forecast_model_comparison.csv'),hide_index=True)
 elif page=='Ask the Data':
- st.subheader('Grounded natural-language query assistant')
- st.caption('Answers use only validated public aggregate files and fixed semantic rules. This is not an unrestricted LLM and does not execute SQL or Python.')
- with st.form('ask_form'):
-  question=st.text_input('Ask about orders, margin, experiment, daytime behavior or forecast',placeholder='How many night buyers also ordered during the day?')
-  submitted=st.form_submit_button('Ask')
- if submitted:
-  response=answer_question(question)
-  if response['status']=='answer':st.success(response['answer'])
-  elif response['status']=='clarification':st.info(response['answer'])
-  else:st.warning(response['answer'])
-  st.caption(f"Scope: {response['scope']} | Units: {response['units']} | Source: {response['source']}")
-  if response.get('scenario'):st.caption(f"Accounting scenario: {response['scenario']}")
-  if response.get('limitations'):st.caption(f"Limitations: {response['limitations']}")
-  if response.get('data'):st.dataframe(response['data'],hide_index=True)
- st.markdown('Example: “night repeat rate in Mumbai”, “week 3 night orders per assigned user”, “forecast contribution under scenario B”.')
+ st.subheader('Ask the Data')
+ st.caption('Answers use validated public aggregates and deterministic rules. No external model, SQL execution or private records.')
+ if 'ask_history' not in st.session_state:st.session_state.ask_history=[]
+ if st.button('Clear conversation',key='clear_ask'):st.session_state.ask_history=[]
+ suggestions=['Is free night delivery profitable?','Which city loses the most money per night order?','How many night customers also ordered during the day?','What is the four-week forecast for Mumbai?','What was the night on-time rate?']
+ st.caption('Suggested business questions')
+ suggested=None
+ for index,(col,prompt) in enumerate(zip(st.columns(3)+st.columns(2),suggestions)):
+  if col.button(prompt,key=f'suggest_{index}'):suggested=prompt
+ for entry in st.session_state.ask_history:
+  with st.chat_message('user'):st.markdown(entry['question'])
+  with st.chat_message('assistant'):
+   response=entry['response']
+   if response['status']=='answer' and response.get('presentation'):
+    display=response['presentation']
+    st.markdown(f"**{display['headline']}**")
+    left,right=st.columns(2)
+    left.metric('Night order frequency uplift',display['frequency_lift'])
+    right.metric('Contribution impact / assigned user',display['impact_per_user'])
+    st.markdown(f"**Estimated incremental variable-contribution loss:** {display['scaled_loss']}")
+    st.markdown(f"**Business recommendation:** {display['recommendation']}")
+    st.caption(display['uncertainty'])
+   elif response['status']=='answer':st.markdown(response['answer'])
+   elif response['status']=='clarification':st.info(response['answer'])
+   else:st.warning(response['answer'])
+   with st.expander('Scope, source and methodology'):
+    st.markdown(f"**Scope:** {response['scope']}  \n**Source:** {response['source']}"+(f"  \n**Accounting scenario:** {response['scenario']}" if response.get('scenario') else ''))
+    if response.get('limitations'):st.caption(response['limitations'])
+    if len(response.get('data',[]))>1:
+     st.dataframe([{key.replace('_',' ').title():value for key,value in row.items()} for row in response['data']],hide_index=True)
+ question=st.chat_input('Ask about orders, margin, experiment, daytime behavior or forecast')
+ if suggested or question:
+  prompt=suggested or question
+  previous=st.session_state.ask_history[-1] if st.session_state.ask_history else None
+  context=dict(previous['response'],question=previous['question']) if previous else None
+  response=answer_question(prompt,context)
+  st.session_state.ask_history.append(dict(question=prompt,response=response))
+  st.rerun()
