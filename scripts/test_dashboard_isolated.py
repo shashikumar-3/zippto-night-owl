@@ -1,7 +1,7 @@
 """Explicit-file pre-commit deployment simulation; never copies private data."""
 import json,os,shutil,subprocess,sys,time,urllib.request
 from pathlib import Path
-R=Path(__file__).resolve().parents[1];dest=R/'.tmp/public_dashboard_simulation';dest.mkdir(exist_ok=True)
+R=Path(__file__).resolve().parents[1];dest=R/'.tmp/public_dashboard_simulation';dest.mkdir(parents=True,exist_ok=True)
 files=[R/'streamlit_app.py',R/'dashboard/logic.py',R/'dashboard/ask.py',R/'.streamlit/config.toml',*list((R/'dashboard/data').glob('*.csv')),*list((R/'dashboard/data').glob('*.json'))]
 for p in files:
  out=dest/p.relative_to(R);out.parent.mkdir(parents=True,exist_ok=True);shutil.copyfile(p,out)

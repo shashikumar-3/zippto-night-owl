@@ -16,7 +16,7 @@ Base commit before bonus work: `66de944aec21c4119975fe1986bfa93c73ca9b99`. Phase
 
 ## 7D — Dashboard integration: complete
 
-`streamlit_app.py` adds Daytime Customer Behavior, Demand Forecast and Ask the Data while preserving the four Phase 6 sections. Bonus sections declare their scope separately from sidebar operational filters. `scripts/test_dashboard_isolated.py` uses only an explicit public file list, renders all seven sections and checks the Streamlit health endpoint. Latest measured isolated simulation: 36 public files, 19.04 seconds overall, 6.12 seconds AppTest render portion, health `ok`. Peak memory and screenshots were not measured.
+`streamlit_app.py` adds Daytime Customer Behavior, Demand Forecast and Ask the Data while preserving the four Phase 6 sections. Bonus sections declare their scope separately from sidebar operational filters. `scripts/test_dashboard_isolated.py` uses only an explicit public file list, renders all seven sections and checks the Streamlit health endpoint. Latest measured isolated simulation: 36 public files, 17.91 seconds overall, 5.61 seconds AppTest render portion, health `ok`. Peak memory and screenshots were not measured.
 
 ## 7E — Local final validation: passed; publication pending
 
@@ -29,4 +29,4 @@ Base commit before bonus work: `66de944aec21c4119975fe1986bfa93c73ca9b99`. Phase
 - `.tmp/phase7_baseline.json` hashes for all twelve answer outputs, finance outputs and Phase 5 experiment outputs match after reruns.
 - Public aggregate assets total 368,252 bytes; ID-pattern and credential-pattern scan found none. Raw and customer-level files are ignored and absent from the deployment simulation.
 
-Remaining: run final tests after the last small UI/assistant edits; finish docs, inspect staged content; commit and push; clone remote at the new SHA and verify all seven sections; attempt current public Streamlit URL. Deployment checks via web fetch returned an inaccessible result and Python urllib hit a redirect loop; browser-level update verification is not claimed.
+Remaining: finish docs, inspect staged content; publish the smoke-harness fix and documentation; clone remote at the final SHA and verify all seven sections; attempt current public Streamlit URL. The local full pytest run passed 37 tests after UI/assistant edits. The first fresh clone exposed a missing-parent mkdir assumption in the smoke script; after correction, the local smoke simulation passed. Deployment checks via web fetch returned an inaccessible result and Python urllib hit a redirect loop; browser-level update verification is not claimed.
