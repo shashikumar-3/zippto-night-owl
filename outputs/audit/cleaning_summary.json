@@ -34,7 +34,7 @@
     "gurugram": 9088,
     "BLR": 11501
   },
-  "elapsed_seconds": 10.260187,
+  "elapsed_seconds": 8.925073,
   "duckdb_memory_limit": "512MB",
   "duckdb_threads": 1,
   "source_files": [

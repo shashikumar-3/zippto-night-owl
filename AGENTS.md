@@ -38,3 +38,6 @@ Preserve input hashes and row lineage. Every raw order/transaction row must rece
 
 ## Communication
 Explain code and findings in simple English. Log actual AI errors and how they were verified in `docs/AI_JUDGMENT_LOG.md`. Maintain status and blockers in `docs/PROJECT_STATUS.md`. The local hard quality gate is `scripts/run_pipeline.py`; run `pytest` after it.
+
+## Phase 5 authorization and delivery gate
+Phase 5 is authorized. Stop before Phase 6 dashboard development. Every future completed phase MUST run its required pipelines/tests, inspect staged files for secrets and customer data, create a genuine descriptive commit, push origin/main automatically, fetch origin/main, and confirm local HEAD equals remote HEAD. No further commit/push approval is needed.

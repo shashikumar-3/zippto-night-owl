@@ -1,0 +1,22 @@
+check,status,observed
+unique_assignments_and_user_population,PASS,"(42000, 42000)"
+assignment_dates,PASS,launch date
+signup_precedes_assignment,PASS,56.0
+all_post_orders_partition,PASS,173726.0
+finance_night_orders,PASS,29343.0
+finance_gmv,PASS,13940154.260000002
+finance_refunds,PASS,378998.28
+finance_discount,PASS,318078.94
+finance_delivery_fee,PASS,339725.0
+finance_goods_contribution_a,PASS,2996856.5703999996
+finance_goods_contribution_b,PASS,2913476.9488
+finance_rider_cost,PASS,1701894.0
+finance_packaging_cost,PASS,205401.0
+finance_variable_contribution_a,PASS,1429286.5704
+finance_variable_contribution_b,PASS,1345906.9488
+finance_fixed_cost,PASS,2060800.0
+finance_contribution_a,PASS,-631513.4296
+finance_contribution_b,PASS,-714893.0512
+zero_order_users_retained,PASS,4420
+weekly_denominators,PASS,336000
+pre_period_no_night,PASS,0.0

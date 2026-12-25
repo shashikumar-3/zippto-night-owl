@@ -1,0 +1,21 @@
+metric,population,users,incremental_fixed_cost_assumption,incremental_total,ci_low,ci_high
+variable_contribution_a,observed treated population counterfactual control,21098,0,-263247.9042148696,-298651.6459683963,-227844.1624613429
+variable_contribution_a,observed treated population counterfactual control,21098,50000,-313247.9042148696,-348651.6459683963,-277844.1624613429
+variable_contribution_a,observed treated population counterfactual control,21098,100000,-363247.9042148696,-398651.6459683963,-327844.1624613429
+variable_contribution_a,all assigned population transportability scenario,42000,0,-524050.2406400855,-594528.8240910345,-453571.6571891365
+variable_contribution_a,all assigned population transportability scenario,42000,50000,-574050.2406400854,-644528.8240910345,-503571.6571891365
+variable_contribution_a,all assigned population transportability scenario,42000,100000,-624050.2406400854,-694528.8240910345,-553571.6571891365
+variable_contribution_b,observed treated population counterfactual control,21098,0,-268664.29862129944,-302690.7192946067,-234637.87794799212
+variable_contribution_b,observed treated population counterfactual control,21098,50000,-318664.29862129944,-352690.7192946067,-284637.8779479921
+variable_contribution_b,observed treated population counterfactual control,21098,100000,-368664.29862129944,-402690.7192946067,-334637.8779479921
+variable_contribution_b,all assigned population transportability scenario,42000,0,-534832.7112567341,-602569.447832661,-467095.97468080715
+variable_contribution_b,all assigned population transportability scenario,42000,50000,-584832.7112567341,-652569.447832661,-517095.97468080715
+variable_contribution_b,all assigned population transportability scenario,42000,100000,-634832.7112567341,-702569.447832661,-567095.9746808072
+delivery_fee,observed treated population counterfactual control,21098,0,-342910.63295378437,-353335.68103962933,-332485.58486793935
+delivery_fee,all assigned population transportability scenario,42000,0,-682635.6329537844,-703388.8806362894,-661882.3852712794
+goods_contribution_a,observed treated population counterfactual control,21098,0,212105.08305907575,146054.62809974336,278155.5380184081
+goods_contribution_a,all assigned population transportability scenario,42000,0,422239.7141189298,290752.4116119642,553727.0166258954
+rider_cost,observed treated population counterfactual control,21098,0,118179.3315472203,81937.90023635326,154420.7628580873
+rider_cost,all assigned population transportability scenario,42000,0,235260.7794569747,163114.59901065682,307406.9599032926
+packaging_cost,observed treated population counterfactual control,21098,0,14263.022772940374,9889.056925077113,18636.988620803633
+packaging_cost,all assigned population transportability scenario,42000,0,28393.542348255556,19686.244708182705,37100.8399883284

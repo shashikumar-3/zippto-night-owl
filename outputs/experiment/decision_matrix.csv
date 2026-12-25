@@ -1,0 +1,5 @@
+question,finding,interpretation
+Conversion,Difference 0.003531; p=0.377279,ITT under randomization and no interference
+Frequency,Lift 14.855%; p=1.66098e-10,Primary ITT; Holm correction reported
+Variable economics,"Difference INR -12.4774; CI [-14.1554,-10.7993]",Shared fixed costs excluded from incremental effect
+Recommendation,Modify the offer; retain randomized validation before expansion,No universal-rollout forecast; test fee level and capacity; subgroup results exploratory

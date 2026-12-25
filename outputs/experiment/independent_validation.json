@@ -1,0 +1,77 @@
+{
+  "status": "PASS",
+  "checks": [
+    {
+      "check": "q12_control",
+      "status": "PASS"
+    },
+    {
+      "check": "q12_free_delivery",
+      "status": "PASS"
+    },
+    {
+      "check": "weekly_frequency_control",
+      "status": "PASS"
+    },
+    {
+      "check": "weekly_finance_control",
+      "status": "PASS"
+    },
+    {
+      "check": "weekly_frequency_treatment",
+      "status": "PASS"
+    },
+    {
+      "check": "weekly_finance_treatment",
+      "status": "PASS"
+    },
+    {
+      "check": "privacy_city_effects.csv",
+      "status": "PASS"
+    },
+    {
+      "check": "privacy_confidence_intervals.csv",
+      "status": "PASS"
+    },
+    {
+      "check": "privacy_core_metrics.csv",
+      "status": "PASS"
+    },
+    {
+      "check": "privacy_decision_matrix.csv",
+      "status": "PASS"
+    },
+    {
+      "check": "privacy_heterogeneity_tests.csv",
+      "status": "PASS"
+    },
+    {
+      "check": "privacy_history_effects.csv",
+      "status": "PASS"
+    },
+    {
+      "check": "privacy_incremental_economics.csv",
+      "status": "PASS"
+    },
+    {
+      "check": "privacy_novelty_tests.csv",
+      "status": "PASS"
+    },
+    {
+      "check": "privacy_population.csv",
+      "status": "PASS"
+    },
+    {
+      "check": "privacy_randomization_balance.csv",
+      "status": "PASS"
+    },
+    {
+      "check": "privacy_validation.csv",
+      "status": "PASS"
+    },
+    {
+      "check": "privacy_weekly_novelty.csv",
+      "status": "PASS"
+    }
+  ]
+}

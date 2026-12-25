@@ -1,9 +1,12 @@
+Pygments==2.21.1
 colorama==0.4.6
 duckdb==2.0.1
 iniconfig==2.3.1
+numpy==2.5.5
 packaging==26.4
+pip==26.0.1
 pluggy==1.7.0
 pyarrow==27.0.0
-Pygments==2.21.1
 pytest==9.2.0
+scipy==1.18.1
 tzdata==2026.6

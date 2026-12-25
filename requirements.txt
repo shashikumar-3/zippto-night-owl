@@ -1,4 +1,7 @@
-﻿duckdb==2.0.1
+duckdb==2.0.1
 pyarrow==27.0.0
 pytest==9.2.0
 tzdata==2026.6
+
+numpy==2.5.5
+scipy==1.18.1

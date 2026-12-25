@@ -1,0 +1,8 @@
+{
+  "cleaning_checks": 24,
+  "finance_checks": 148,
+  "experiment_checks": 21,
+  "pytest_passed": 19,
+  "privacy_scan": "PASS: no customer IDs or credential patterns in public experiment outputs",
+  "phase_0_4_answers_unchanged": true
+}

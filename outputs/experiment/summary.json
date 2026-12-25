@@ -1,0 +1,13 @@
+{
+  "status": "PASS",
+  "checks": 21,
+  "users": 42000,
+  "control": 20902,
+  "treatment": 21098,
+  "srm_p": 0.33887923920748797,
+  "city_balance_p": 0.4924894781041237,
+  "seed": 5102026,
+  "bootstrap_replicates_main": 1000,
+  "elapsed_seconds": 25.621911700000055,
+  "decision": "Modify the offer; retain randomized validation before expansion"
+}

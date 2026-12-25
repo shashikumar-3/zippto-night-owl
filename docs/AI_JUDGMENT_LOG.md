@@ -11,3 +11,6 @@
 
 ## Phases 3-4
 See [actual assistance, errors and corrections](AI_REVIEW_PHASES_3_4.md). The earlier 20-check sentence describes an intermediate development state; the Phase 2 final gate is 24 checks.
+
+## Phase 5 actual corrections
+The abandoned draft bootstrap added arm means instead of treatment minus control and contained hardcoded calculation denominators. Replaced it with a shared user-level ratio/mean function, actual assignment masks and tests against SciPy plus a known constant-difference fixture. A syntax error in the initial draft was also corrected. AI implemented and checked SQL aggregation, bootstrap, balance, exploratory interactions and reporting. No human manual verification is claimed.

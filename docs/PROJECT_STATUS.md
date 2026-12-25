@@ -18,3 +18,6 @@ Submission history: use genuine commits only. The repository was created Decembe
 Run cleaning, analysis and tests using the commands in README. The final executed validation and reproducibility evidence is in outputs/validation.
 
 Final executed gates: 24/24 foundation checks, 148/148 financial checks, 15/15 pytest tests; 21 artifacts identical after complete pipeline rerun. See outputs/validation/phase34_summary.json and reproducibility.json.
+
+## Phase 5
+Experiment implementation completed with assigned-user outcomes, seeded bootstrap, balance, weekly contrasts, subgroup interactions and incremental economics. See outputs/experiment for executed validation and reports/EXPERIMENT_ANALYSIS.md for results. Stop before Phase 6 pending approval.
