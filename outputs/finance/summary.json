@@ -11,7 +11,7 @@
   "allocated_fixed_cost": "2060800.00",
   "primary_scenario": "A: literal supplied formula",
   "alternative_scenario": "B: goods base reduced by refunds",
-  "elapsed_seconds": 2.057,
+  "elapsed_seconds": 1.894,
   "memory_limit": "512MB",
   "threads": 1
 }

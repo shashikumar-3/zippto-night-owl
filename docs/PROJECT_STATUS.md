@@ -1,23 +1,21 @@
 # Project status
 
-Updated 24 December 2026.
+Updated 25 December 2026.
 
-- Phases 0–2: complete; baseline counts unchanged after foundation hardening.
-- Phase 3: complete; canonical financial ledger, complete store-night calendar, both refund scenarios, six waterfall grains, break-even and concentration/exposure analyses.
-- Phase 4: complete; twelve SQL files, answer CSV/JSON and readable report, independently checked with streaming Python Decimal and raw-data cross-checks.
-- Phase 5: not started; requires user approval. No statistical experiment conclusions, dashboard, forecast, chatbot or final CFO memo yet.
+## Completed and preserved
+- Phases 0–2: source audit, deterministic cleaning, reconciliation, and validation.
+- Phase 3: canonical financial ledger, both refund scenarios, complete 896 store-night calendar, waterfall and unit economics.
+- Phase 4: all twelve official SQL answers with independent checks.
+- Phase 5: intention-to-treat experiment analysis, randomisation diagnostics, intervals, weekly attenuation and incremental variable economics.
+- Phase 6A–6D: corrected aggregate data and KPI logic; four-section Streamlit dashboard; frozen experiment integration; regression, privacy and isolated deployment checks.
 
-Verified foundation: 340,249 raw rows; 3,702 duplicate event copies; 102,224 raw UTC rows; 316,981 delivered orders; 42,000 assigned users. Source hashes and analytical counts unchanged. Metadata URL typo corrected.
+The validated full-window answers remain 173,726 post-launch delivered orders, gross GMV ₹97,003,805.44, net GMV ₹95,121,024.41, AOV ₹558.372411 and on-time 119,702/173,726 = 68.902755%. Night repeat is 7,687/8,968 = 85.7159%. Q4 and Q5 SQL answers are unchanged.
 
-Financial horizon: 28 September–22 November 2026 inclusive, 16 night-enabled stores, 896 store-nights, zero empty nights, INR 2,060,800 fixed cost. Night contribution is negative under both revenue scenarios. Hyderabad is worst per night order; Gurugram has the largest total loss.
+## Current authorized work
+- Phase 6E: local review, documentation, test/privacy gate completed; GitHub commit/push and pushed-clone verification are in progress.
+- Phase 6F: Streamlit Community Cloud sign-in is required. No public deployment is claimed until the account-authorized publish and anonymous URL checks succeed.
 
-Uncertainty: source refund accounting is unspecified. A is literal; B is a labelled sensitivity. Group/hour margins use reporting allocations of shared fixed costs, not causal or avoidable-cost estimates. The original ZIP is unavailable locally; the supplied extracted files are hash-preserved. No participant manual review is claimed.
+Phase 7 is not started. Chrome review covered overview/profitability; a 1960x887 browser screenshot was captured but not saved. Narrow-screen layout and peak memory are not measured. Public deployment remains unverified. Phase 6 evidence is in `outputs/validation/dashboard_*.json` and `docs/PHASE6_PROGRESS.md`.
 
-Submission history: use genuine commits only. The repository was created December 24; a five-day history cannot be manufactured before December 27. Dashboard/report-publication/final-memo checklist remains for future phases.
-
-Run cleaning, analysis and tests using the commands in README. The final executed validation and reproducibility evidence is in outputs/validation.
-
-Final executed gates: 24/24 foundation checks, 148/148 financial checks, 15/15 pytest tests; 21 artifacts identical after complete pipeline rerun. See outputs/validation/phase34_summary.json and reproducibility.json.
-
-## Phase 5
-Experiment implementation completed with assigned-user outcomes, seeded bootstrap, balance, weekly contrasts, subgroup interactions and incremental economics. See outputs/experiment for executed validation and reports/EXPERIMENT_ANALYSIS.md for results. Stop before Phase 6 pending approval.
+## Architecture and limits
+Canonical data remains local and ignored. The dashboard uses only compact aggregate assets in `dashboard/data/`; it does not need raw or user-level data at runtime. Repeat filters are exact only for full-window night queries across supported city unions and assignment-arm selections. Global experiment effects preserve both arms and all assigned users. Allocated fixed costs are not causal treatment expenses.

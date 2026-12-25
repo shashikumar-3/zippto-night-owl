@@ -1,29 +1,68 @@
 # Zippto Night Owl
 
-Reproducible analysis of late-night grocery delivery. Phases 0–4 are complete: forensic cleaning, reconciled unit economics and all twelve official answers. Night delivery loses INR 21.52 per order under the literal cost sheet, or INR 24.36 after reducing the goods contribution base for refunds. The full 896-store-night calendar is charged in both cases.
+An evidence-led analysis of Zippto's midnight-to-4 AM grocery delivery launch. This repository contains the reproducible cleaning, financial analysis, twelve official answers, randomized free-delivery experiment analysis, and the **Zippto Night Operations Command Center** dashboard.
 
-- [Twelve answers and executed SQL](reports/12_BUSINESS_ANSWERS.md)
-- [Financial methodology and assumptions](docs/FINANCIAL_METHODOLOGY.md)
-- [Machine-readable answer table](outputs/answers/answer_table.csv)
-- [Financial waterfalls and scenario outputs](outputs/finance/)
-- [Independent financial validation](outputs/validation/financial_checks.csv)
-- [Cleaning audit](docs/DATA_AUDIT.md)
-- [AI assistance and corrections](docs/AI_JUDGMENT_LOG.md)
+## Findings
 
-## Reproduce
+- Since launch, 173,726 cleaned delivered orders generated ₹97,003,805.44 gross GMV and ₹95,121,024.41 net GMV. Combined AOV is ₹558.37; on-time delivery is 68.90%.
+- Night AOV is ₹475.08 across 29,343 orders. Night contribution is negative after fixed store-night costs: −₹21.52/order under the literal cost-sheet scenario and −₹24.36/order when refunds reduce the goods contribution base.
+- Free delivery raised night orders per assigned user by about 14.9%, while reducing variable contribution per assigned user. Conversion evidence is inconclusive and the early frequency lift attenuates. The experiment report recommends modifying the offer and testing fee levels before expansion.
+- These are accounting and experiment findings for the observed period, not a forecast. Allocated store costs are not automatically avoidable; treatment comparisons exclude shared fixed costs from incremental expense.
 
-Place the unchanged official extracted v1.1 folder `1797833337810-zippto_night_owl_v1.1` in the project root. Source and customer-level Parquet stay local and are excluded from Git. The downloader's official URL is corrected; the earlier download failed and the user supplied extracted files.
+See [all twelve business answers and SQL](reports/12_BUSINESS_ANSWERS.md), [unit economics](reports/UNIT_ECONOMICS.md), and [experiment analysis](reports/EXPERIMENT_ANALYSIS.md).
+
+## Dashboard
+
+The Streamlit dashboard has Executive Overview, Profitability Lab, Experiment Lab, and Operational Diagnostics sections. Its committed `dashboard/data/` assets are compact aggregate tables; the app does not need the raw dataset, customer-level Parquet, or credentials. The public export retains exact repeat numerator/denominator counts for the supported city-union/assignment-arm combinations and suppresses low-count city/date diagnostics. See [dashboard guide](docs/DASHBOARD_GUIDE.md) and [deployment instructions](docs/DASHBOARD_DEPLOYMENT.md).
+
+Run locally:
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m streamlit run streamlit_app.py
+```
+
+Dashboard aggregate assets are generated offline from local canonical data with:
+
+```powershell
+.\.venv\Scripts\python.exe scripts\export_dashboard_data.py
+```
+
+The exporter requires the local canonical Parquet datasets. A deployed dashboard reads only the committed aggregate assets and never regenerates them at startup.
+
+## Reproduction
+
+Place the unchanged official extracted v1.1 folder `1797833337810-zippto_night_owl_v1.1` at the project root. Raw inputs and customer-level processed files are intentionally excluded from Git.
 
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 .\.venv\Scripts\python.exe scripts\run_pipeline.py
 .\.venv\Scripts\python.exe scripts\run_analysis.py
+.\.venv\Scripts\python.exe scripts\run_experiment.py
+.\.venv\Scripts\python.exe scripts\export_dashboard_data.py
 .\.venv\Scripts\python.exe -m pytest -q
 ```
 
-DuckDB uses 512 MB and one thread with local spills. No full-table Pandas or GPU processing. No additional dependencies were needed for Phases 3–4. Pinned versions are in requirements-lock.txt.
+DuckDB is configured to 512 MB and one thread, with disk spills under `.tmp`. Dependencies are pinned in `requirements.txt`; `requirements-lock.txt` records the complete resolved environment.
 
-Canonical delivered facts: `data/processed/cleaned_delivered_orders.parquet`. Canonical finances: `data/processed/financial_ledger.parquet` plus its complete `store_nights.parquet` calendar. The financial ledger contains explicit zero-order-cost rows when required; always sum `order_count` for order volumes. Experiment filters show allocated shared costs, not causal treatment expenses.
+## Repository map
 
-Phase 5 statistical experiment analysis, dashboard, forecast, chatbot and final CFO memo are not started. Refund accounting remains an explicitly documented two-scenario interpretation.
+- `src/`, `sql/`, `scripts/`: cleaning, canonical finance, official answer queries, experiment analysis, dashboard export and checks.
+- `data/`: local raw/processed data; excluded from publication.
+- `outputs/`: reproducible audit and analytical results. Customer-level and transaction-level files are excluded.
+- `dashboard/logic.py`, `dashboard/data/`, `streamlit_app.py`: centralized KPI logic, public aggregate assets and app.
+- `reports/`: business answers, unit economics and experiment readout.
+- `docs/`: contracts, audit trail, methodology, project status and dashboard instructions.
+- `tests/`: foundation, financial, experiment and dashboard regression tests.
+
+## Definitions and limitations
+
+Night is `[00:00, 04:00)` IST. Launch begins at 2026-09-28 00:00 IST. Official answers use cleaned delivered orders unless the question explicitly asks about raw rows. The cost sheet does not resolve refund revenue treatment, so both scenarios remain visible. Repeat rate is repeat night customers divided by customers with at least one qualifying night order; partial-week/hour repeat filters are unavailable. The experiment uses original assignment and retains zero-order users; conditional AOV is descriptive. Dashboard city/date diagnostics are aggregate, not store-level observations. No causal claim is made for allocated shared fixed expense.
+
+Privacy review found no customer/order identifiers in public dashboard assets. Aggregate cells may still reveal business patterns; the city/date view has a minimum count of five. Do not add overlapping small-cell outputs that enable subtraction-based disclosure.
+
+## Current status
+
+Phases 0–5 are complete. Phases 6A–6D are implemented and validated; Phase 6E final review/publication and Phase 6F public Streamlit deployment are tracked in [project status](docs/PROJECT_STATUS.md). Phase 7 is not started.

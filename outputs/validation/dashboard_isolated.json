@@ -1,0 +1,15 @@
+{
+  "status": "PASS",
+  "simulation": "explicit public manifest, not remote clone",
+  "public_files": 24,
+  "health": "ok",
+  "render": {
+    "sections_rendered": 4,
+    "seconds": 1.9071906000026502
+  },
+  "total_seconds": 9.788235999993049,
+  "missing_asset_error_handled": true,
+  "private_data_copied": false,
+  "peak_memory": "not measured",
+  "browser_screenshots": "not performed"
+}

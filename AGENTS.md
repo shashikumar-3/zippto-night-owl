@@ -1,43 +1,31 @@
-# Data Analyst (Gen AI) Build: Zippto Night Owl
+# Zippto Night Owl project instructions
 
-You are the implementation agent for the Zippto Night Owl individual data analyst project. The workspace is Windows, Python 3.13 and about 8 GB RAM. Keep DuckDB to 512 MB and one thread, use `.tmp` for spills, and avoid full-table Pandas or heavyweight tools.
+## Project and resources
+This is an individual Data Analyst (Gen AI) project in Windows/Python 3.13 with about 8 GB RAM. Use DuckDB with a 512 MB memory limit, one thread, and `.tmp` for disk spills. Avoid full-table Pandas copies, heavyweight dependencies, GPU requirements, and unnecessary rescans.
 
-## Official definitions and questions
-Night is [00:00,04:00) IST; launch begins at 2026-09-28 00:00 IST. The twelve official metrics are documented in `docs/METRIC_CONTRACT.md`. Every official answer uses cleaned delivered orders unless a question explicitly refers to raw data. Refund transactions are separate negative rows linked to an original order.
+## Official definitions
+Night is `[00:00,04:00)` IST. Launch is 2026-09-28 00:00 IST. The official twelve questions and definitions are in `docs/METRIC_CONTRACT.md`; answers are in `reports/12_BUSINESS_ANSWERS.md` with one query file per question. Official answers use cleaned delivered orders except questions explicitly referring to raw data. Refund rows are separate transactions linked to original orders.
 
-1. How many delivered orders are there after cleaning (all 16 weeks)?
-2. Net GMV (GMV minus refunds) by city since launch, ranked.
-3. Share of orders since launch that are night orders (%).
-4. Average order value (GMV) of night and day orders since launch.
-5. On-time % (delivered within promised minutes) for night and day orders since launch.
-6. Contribution margin per order for night and day orders since launch, including store-nights with no orders.
-7. Which city has the most negative contribution margin per night order?
-8. Of customers with a night order since launch, what percentage placed two or more?
-9. Refund rate (refunded GMV / GMV) for night and day orders since launch.
-10. How many duplicate order rows were removed?
-11. How many raw rows have timestamps in UTC?
-12. Night orders per assigned user for free-delivery and control groups since launch, and percentage lift.
+## Canonical architecture
+- Cleaning: `src/clean.py`, validation: `src/validate.py`, runner: `scripts/run_pipeline.py`.
+- Canonical delivered facts: local `data/processed/cleaned_delivered_orders.parquet`.
+- Canonical finances and store-night calendar: `src/finance.py` and local financial Parquet.
+- Experiment: `src/experiment.py`, outputs under `outputs/experiment/`.
+- Dashboard: `streamlit_app.py`, centralized calculations in `dashboard/logic.py`, public aggregate assets under `dashboard/data/`.
+- Never publish raw datasets, customer-level Parquet, customer/order identifiers, credentials, or private transaction histories.
 
-## Phase boundary
-Phases 0-4 are authorized and implemented. Stop before Phase 5 experiment inference until the user approves. Dashboard, forecast, chatbot and final CFO memo remain out of scope. Refund interpretation A follows the literal cost sheet; B reduces the goods base by refunds. Always report both for Q6/Q7 because official refund accounting remains unspecified.
+## Integrity and reporting
+Preserve raw input hashes and lineage. Every raw transaction row must have one mutually exclusive ledger disposition. Issue counts may overlap and cannot be summed as removals. Do not remove refunds because an identifier repeats. Keep all assigned users including zero-order users. Prevent joins from multiplying orders. Never fabricate data, results, tests, resource measurements, AI mistakes, commits, or screenshots. Explain assumptions and code in plain English.
 
-## Financial integrity
-Use `src/finance.py` and its canonical `financial_ledger.parquet`; never invent a separate downstream margin formula. Preserve the full store-night calendar including empty nights. Sum order_count rather than ledger rows; allocated fixed costs are not causal treatment expenses. All twelve SQL queries are executed and independently verified by `scripts/run_analysis.py`. Run cleaning, analysis and pytest before publishing analytical changes. Use Decimal monetary totals and record tolerances. Commit genuine completed work and push the existing remote as authorized; never fabricate dates.
+Use the canonical finance engine for financial outputs. Scenario A is the literal cost-sheet interpretation; scenario B reduces the goods contribution base by refunds. Retain both because the source does not settle refund accounting. Allocate fixed store-night expense once across the full calendar; allocated costs are not automatically avoidable or treatment-caused.
 
-## Project architecture
-- Source: user-supplied extracted v1.1 directory at the workspace root, immutable and excluded from Git.
-- Cleaning: `src/clean.py`.
-- Validation: `src/validate.py`.
-- Runner: `scripts/run_pipeline.py`.
-- Canonical delivered facts: `data/processed/cleaned_delivered_orders.parquet`.
-- Dimensions and assignments: local Parquet in `data/processed/`.
-- Audit outputs: `outputs/audit/`; row-level reconciliation and refund ID detail remain local.
+Dashboard calculations must aggregate numerators and denominators before calculating ratios. Exact repeat customer counts are supported only by exported exact city-union/arm queries for the full eight-week night window; do not sum distinct counts. Experiment global ITT retains original assignment denominators, both arms, and zero-order users. Do not apply order-dependent filters and label the result ITT. Unsupported estimates must be unavailable, not fabricated.
 
-## Integrity requirements
-Preserve input hashes and row lineage. Every raw order/transaction row must receive one mutually exclusive ledger disposition; issue counts may overlap and must not be summed as removals. Never infer schema or financial meaning without evidence. Do not remove refunds because an ID repeats. Keep zero-order assigned users. Check all dimensions for join multiplication. Use canonical Parquet for future report, SQL and dashboard. Do not publish customer-level data. Never fabricate data, tests, AI errors, commits or observed resource measurements.
+## Phase status and gates
+Phases 0–5 and dashboard subphases 6A–6D are implemented and validated. Phase 6E covers final review, documentation, GitHub commit/push, and fresh-clone verification. Phase 6F covers actual public Streamlit deployment. Do not claim those complete until evidence exists. Phase 7 is not started. Follow the user’s current phase authorization; preserve earlier work and do not rebuild it unnecessarily.
 
-## Communication
-Explain code and findings in simple English. Log actual AI errors and how they were verified in `docs/AI_JUDGMENT_LOG.md`. Maintain status and blockers in `docs/PROJECT_STATUS.md`. The local hard quality gate is `scripts/run_pipeline.py`; run `pytest` after it.
+## Validation and Git publication
+For an authorized completed phase, run its complete relevant pipelines and tests, inspect intended public/staged files for privacy and secrets, fix failures, commit genuine completed work, push `origin/main`, fetch the remote, and verify local HEAD equals remote HEAD. Do not ask the user to push manually when authorization was already given. Do not commit unfinished or unrelated work. Report exact commands and observed results. A GitHub push is not proof of Streamlit deployment.
 
-## Phase 5 authorization and delivery gate
-Phase 5 is authorized. Stop before Phase 6 dashboard development. Every future completed phase MUST run its required pipelines/tests, inspect staged files for secrets and customer data, create a genuine descriptive commit, push origin/main automatically, fetch origin/main, and confirm local HEAD equals remote HEAD. No further commit/push approval is needed.
+## Documentation
+Keep `docs/PROJECT_STATUS.md` current. Record actual AI assistance, errors, causes, corrections, and verification in `docs/AI_JUDGMENT_LOG.md`; distinguish implementation defects from reporting mistakes. Preserve known limitations and do not claim participant manual review unless performed.

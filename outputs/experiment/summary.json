@@ -8,6 +8,6 @@
   "city_balance_p": 0.4924894781041237,
   "seed": 5102026,
   "bootstrap_replicates_main": 1000,
-  "elapsed_seconds": 25.621911700000055,
+  "elapsed_seconds": 23.5951056000049,
   "decision": "Modify the offer; retain randomized validation before expansion"
 }

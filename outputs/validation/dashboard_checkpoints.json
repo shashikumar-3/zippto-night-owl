@@ -1,0 +1,15 @@
+{
+  "phase6a": "PASS",
+  "phase6b": "PASS",
+  "phase6c": "PASS",
+  "phase6d": "PASS",
+  "foundation_checks_passed": 24,
+  "financial_checks_passed": 148,
+  "experiment_checks": 21,
+  "pytest_passed": 27,
+  "pytest_seconds": 43.6,
+  "committed": false,
+  "publicly_deployed": false,
+  "visual_browser_review": "not performed",
+  "remaining": "6E final documentation/Git; 6F deployment"
+}
