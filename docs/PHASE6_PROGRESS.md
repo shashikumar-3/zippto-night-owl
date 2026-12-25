@@ -21,3 +21,5 @@ The isolated check is an explicit-file pre-commit simulation, not a remote Git c
 - Full pytest PASS: 27 tests in 46.74 seconds. `git diff --check` PASS.
 - Chrome review opened the local dashboard and reviewed overview/profitability; screenshot tool captured a 1960x887 image. No screenshot file was saved. Narrow viewport and peak memory were not measured.
 - Community Cloud sign-in page was reached; no authenticated account session was available. Actual public deployment remains pending.
+
+After that local gate, commit `1c544e29c3aead1b4e6a6ea761009563178eb784` was pushed and fetched; local and remote SHAs matched. A real depth-1 clone from GitHub matched the same SHA. Its fresh virtual environment installed `requirements.txt`; clone AppTest rendered all four sections, changed to scenario B, Mumbai and week 8 with zero exceptions, and the Streamlit health endpoint returned `ok`. No raw data was present and app/runtime source had no `D:\zipto` reference. This is the current 6E evidence.

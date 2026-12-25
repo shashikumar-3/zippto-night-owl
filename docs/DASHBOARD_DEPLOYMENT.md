@@ -7,3 +7,5 @@ Install the pinned direct dependencies with `python -m pip install -r requiremen
 The intended deployment is GitHub repository `shashikumar-3/zippto-night-owl`, branch `main`, entrypoint `streamlit_app.py`, with Python compatible with the pinned dependencies in `requirements.txt`. No secrets are required. Select the repository/branch/file in Streamlit Community Cloud, deploy, then open the resulting URL in a signed-out/private browser and verify each section and the scenario/filter controls. Only after that test should the URL be recorded here and in README.
 
 Deployment status: pending genuine Community Cloud deployment and anonymous URL verification. A Git push or local health endpoint is not evidence of public deployment.
+
+The available browser session reached the Streamlit sign-in page but was not authenticated. No deployment URL is available. After signing in, select `shashikumar-3/zippto-night-owl`, branch `main`, entrypoint `streamlit_app.py`, deploy, then verify all four sections in a signed-out/private browser. A Git push or local health endpoint is not evidence of public deployment.

@@ -12,7 +12,7 @@ Updated 25 December 2026.
 The validated full-window answers remain 173,726 post-launch delivered orders, gross GMV ₹97,003,805.44, net GMV ₹95,121,024.41, AOV ₹558.372411 and on-time 119,702/173,726 = 68.902755%. Night repeat is 7,687/8,968 = 85.7159%. Q4 and Q5 SQL answers are unchanged.
 
 ## Current authorized work
-- Phase 6E: local review, documentation, test/privacy gate completed; GitHub commit/push and pushed-clone verification are in progress.
+- Phase 6E: complete; commit `1c544e29c3aead1b4e6a6ea761009563178eb784` is pushed and a fresh clone passed app render/health checks.
 - Phase 6F: Streamlit Community Cloud sign-in is required. No public deployment is claimed until the account-authorized publish and anonymous URL checks succeed.
 
 Phase 7 is not started. Chrome review covered overview/profitability; a 1960x887 browser screenshot was captured but not saved. Narrow-screen layout and peak memory are not measured. Public deployment remains unverified. Phase 6 evidence is in `outputs/validation/dashboard_*.json` and `docs/PHASE6_PROGRESS.md`.

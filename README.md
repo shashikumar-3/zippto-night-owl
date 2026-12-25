@@ -65,4 +65,4 @@ Privacy review found no customer/order identifiers in public dashboard assets. A
 
 ## Current status
 
-Phases 0–5 are complete. Phases 6A–6D are implemented and validated; Phase 6E final review/publication and Phase 6F public Streamlit deployment are tracked in [project status](docs/PROJECT_STATUS.md). Phase 7 is not started.
+Phases 0–5 and Phase 6A–6E are complete. Dashboard code is committed and pushed; a fresh clone passed all-section AppTest and Streamlit health checks. Public Streamlit Community Cloud deployment remains pending account sign-in; there is no live dashboard URL yet. See [project status](docs/PROJECT_STATUS.md) and [deployment steps](docs/DASHBOARD_DEPLOYMENT.md). Phase 7 is not started.
