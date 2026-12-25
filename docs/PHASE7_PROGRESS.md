@@ -18,7 +18,7 @@ Base commit before bonus work: `66de944aec21c4119975fe1986bfa93c73ca9b99`. Phase
 
 `streamlit_app.py` adds Daytime Customer Behavior, Demand Forecast and Ask the Data while preserving the four Phase 6 sections. Bonus sections declare their scope separately from sidebar operational filters. `scripts/test_dashboard_isolated.py` uses only an explicit public file list, renders all seven sections and checks the Streamlit health endpoint. Latest measured isolated simulation: 36 public files, 17.91 seconds overall, 5.61 seconds AppTest render portion, health `ok`. Peak memory and screenshots were not measured.
 
-## 7E — Local final validation: passed; publication pending
+## 7E — Validation and publication
 
 - `scripts/run_pipeline.py`: PASS, 24/24 quality checks; 316,981 delivered rows; 102,224 UTC raw rows; 3,702 duplicate rows.
 - `scripts/run_analysis.py`: PASS, 148/148 financial checks.
@@ -29,4 +29,10 @@ Base commit before bonus work: `66de944aec21c4119975fe1986bfa93c73ca9b99`. Phase
 - `.tmp/phase7_baseline.json` hashes for all twelve answer outputs, finance outputs and Phase 5 experiment outputs match after reruns.
 - Public aggregate assets total 368,252 bytes; ID-pattern and credential-pattern scan found none. Raw and customer-level files are ignored and absent from the deployment simulation.
 
-Remaining: finish docs, inspect staged content; publish the smoke-harness fix and documentation; clone remote at the final SHA and verify all seven sections; attempt current public Streamlit URL. The local full pytest run passed 37 tests after UI/assistant edits. The first fresh clone exposed a missing-parent mkdir assumption in the smoke script; after correction, the local smoke simulation passed. Deployment checks via web fetch returned an inaccessible result and Python urllib hit a redirect loop; browser-level update verification is not claimed.
+The feature commit `a146b82b60a6c73f7c3d5d26fda619e51ef71ef8` and smoke-harness fix `e40422123a539a2950038caf2a188c53c6e4f6fa` were pushed with matching local/remote SHAs. A depth-1 clone at e404 passed `pip check`, the seven-section isolated smoke/health test, and additional AppTest interactions for city, week, both scenarios, and Ask the Data. The final status/documentation commit does not change app code or public aggregates. Baseline hashes for all twelve answers, finance outputs and Phase 5 experiment outputs match. The public Streamlit URL could not be verified: web fetch reported inaccessible and Python urllib encountered an HTTP 303 redirect loop. No updated live deployment or screenshot is claimed.
+
+## Final remote and clean-clone check
+
+Phase 7 commits: `a146b82b60a6c73f7c3d5d26fda619e51ef71ef8` (feature implementation) and `e40422123a539a2950038caf2a188c53c6e4f6fa` (fresh-clone smoke harness fix). Both were pushed and each remote SHA matched local at verification. A depth-1 public clone at e404221 passed `pip check`; the isolated runner copied 36 public files, rendered all seven sections, and got Streamlit health `ok`. Additional clone AppTest exercised scenario B, Mumbai, week 8, daytime city, forecast scenario B, Ask-the-Data Q8 and exact repeat 7,687/8,968 with no exception. The final documentation update will create one more commit; repeat clone verification at that SHA.
+
+Live deployment remains unverified. Web access reported the URL inaccessible and Python `urllib` encountered an HTTP 303 redirect loop. The repository and local app are verified; this evidence does not establish that Community Cloud has updated.

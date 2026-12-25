@@ -13,7 +13,7 @@ See [all twelve business answers and SQL](reports/12_BUSINESS_ANSWERS.md), [unit
 
 ## Dashboard
 
-**Live dashboard:** [Zippto Night Operations Command Center](https://zippto-night-owl-an.streamlit.app/). The app includes Executive Overview, Profitability Lab, Experiment Lab, Operational Diagnostics, Daytime Customer Behavior, Demand Forecast and Ask the Data. Committed `dashboard/data/` assets are aggregate-only; raw data, customer-level Parquet and credentials are not needed at runtime. Daytime customer cohorts are descriptive; randomized ITT results stay separate. The 23 Nov–20 Dec 2026 forecast uses data through 22 Nov and is not a future actual. Ask the Data is a deterministic semantic assistant over allowlisted aggregates, not an unrestricted LLM. See the [dashboard guide](docs/DASHBOARD_GUIDE.md), [daytime analysis](reports/DAYTIME_CUSTOMER_ANALYSIS.md), [forecast report](reports/DEMAND_FORECAST.md), [Ask the Data guide](docs/ASK_THE_DATA_GUIDE.md) and [deployment instructions](docs/DASHBOARD_DEPLOYMENT.md).
+**Previously deployed URL:** [Zippto Night Operations Command Center](https://zippto-night-owl-an.streamlit.app/). Phase 7 code is now pushed, but the updated public deployment could not be verified from this environment. The app has Executive Overview, Profitability Lab, Experiment Lab, Operational Diagnostics, Daytime Customer Behavior, Demand Forecast and Ask the Data. Committed `dashboard/data/` assets are aggregate-only; raw data, customer-level Parquet and credentials are not needed at runtime. Daytime customer cohorts are descriptive; randomized ITT results stay separate. The 23 Nov–20 Dec 2026 forecast uses data through 22 Nov and is an archived forecast-origin exercise without later actuals. Ask the Data is deterministic over allowlisted aggregates, not an unrestricted LLM. See the [dashboard guide](docs/DASHBOARD_GUIDE.md), [daytime analysis](reports/DAYTIME_CUSTOMER_ANALYSIS.md), [forecast report](reports/DEMAND_FORECAST.md), [Ask the Data guide](docs/ASK_THE_DATA_GUIDE.md) and [deployment instructions](docs/DASHBOARD_DEPLOYMENT.md).
 
 Run locally:
 
@@ -67,4 +67,4 @@ Privacy review found no customer/order identifiers in public dashboard assets. A
 
 ## Current status
 
-Phases 0–6 are complete. Phase 7 daytime analysis, four-week forecast, Ask the Data and seven-section dashboard integration are implemented and locally validated. Phase 7 publication is pending the final commit/push and fresh-clone check; the updated live deployment has not been verified. See [project status](docs/PROJECT_STATUS.md) and [Phase 7 progress](docs/PHASE7_PROGRESS.md).
+Phases 0–6 are complete. Phase 7 daytime analysis, four-week forecast, Ask the Data and seven-section dashboard integration are implemented, validated, pushed and fresh-clone checked. The updated Streamlit Cloud deployment remains unverified. See [project status](docs/PROJECT_STATUS.md) and [Phase 7 progress](docs/PHASE7_PROGRESS.md).
