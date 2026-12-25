@@ -1,0 +1,19 @@
+{
+  "training_start": "2026-09-28",
+  "training_end": "2026-11-22",
+  "forecast_start": "2026-11-23",
+  "forecast_end": "2026-12-20",
+  "training_days": 56,
+  "selection": "lowest pooled 7-day rolling-origin MAE, origins 28/35/42/49; deterministic model-order tie break",
+  "models": {
+    "Bengaluru": "moving_average7",
+    "Gurugram": "moving_average7",
+    "Hyderabad": "moving_average7",
+    "Mumbai": "moving_average7"
+  },
+  "interval": "80% conditional empirical residual block interval, 2000 paths; four observed aligned 7-day blocks sampled jointly across cities; stationary residual assumption",
+  "seed": 702026,
+  "paths": 2000,
+  "limitations": "Only four residual blocks; model selection and parameter/policy uncertainty excluded. Long-horizon coverage unverified. 28-day single-holdout diagnostic is not used for selection. Global forecast is sum of selected city forecasts; direct global models are benchmarks only.",
+  "economic_assumptions": "Same night-enabled stores open all 28 nights at supplied fixed nightly cost; historical city basket/refund/fee/rider/packaging mix constant; no capacity changes; no treatment rollout assumption."
+}

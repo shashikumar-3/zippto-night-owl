@@ -1,0 +1,14 @@
+{
+  "window_pre": "2026-08-03 through 2026-09-27 (56 days)",
+  "window_post": "2026-09-28 through 2026-11-22 (56 days)",
+  "cohort_definition": "night_customer is >=1 post-launch night order; no_night_order includes zero-order assigned users",
+  "population": {
+    "assigned_users": 42000,
+    "post_night_customers": 8968,
+    "no_night_order_users": 33032,
+    "night_customers_with_day_order": 7740,
+    "night_customers_with_repeat_day": 6224,
+    "repeat_night_customers": 7687
+  },
+  "causal_outcomes_source": "outputs/experiment/core_metrics.csv, original assignment ITT"
+}

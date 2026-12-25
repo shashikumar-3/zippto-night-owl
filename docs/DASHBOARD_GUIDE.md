@@ -3,7 +3,7 @@
 Run from the repository root with `python -m streamlit run streamlit_app.py`. The deployed app reads committed aggregate assets under `dashboard/data/`; it does not scan local canonical datasets. `dashboard/logic.py` centralizes filtering, weighted KPIs and exact repeat lookup.
 
 ## Sections and filters
-The sidebar filters operational views by city (multi-select), launch week, day/night band, experiment assignment group and accounting scenario A/B. Reset returns the defaults. Empty selections show an explicit empty state. The Experiment Lab intentionally ignores the operational assignment-arm/week/hour controls and always retains both randomized arms; its own controls support global ITT, validated city subgroups and validated weekly summaries. Unsupported combined experiment estimates are not calculated.
+The dashboard has Executive Overview, Profitability Lab, Experiment Lab, Operational Diagnostics, Daytime Customer Behavior, Demand Forecast and Ask the Data. The sidebar filters operational views by city (multi-select), launch week, day/night band, experiment assignment group and accounting scenario A/B. Reset returns the defaults. Empty selections show an explicit empty state. The Experiment Lab intentionally ignores operational assignment-arm/week/hour controls and always retains both randomized arms; its own controls support global ITT, validated city subgroups and validated weekly summaries. Unsupported combined experiment estimates are not calculated. Bonus sections have independent scope controls and label their periods.
 
 ## KPI definitions
 Counts and sums are additive. AOV is summed gross GMV divided by delivered orders. Contribution/order is total contribution divided by orders. On-time is on-time deliveries divided by eligible delivered orders. Refund rate is refunded GMV divided by gross GMV. Night share is night orders divided by selected orders. Ratios are recomputed after filtering, not averaged across groups.
@@ -18,3 +18,7 @@ Global ITT metrics use original assigned users, including people with zero order
 
 ## Privacy
 No customer, order, device or transaction rows are published. City/date diagnostics are grouped counts and require at least five orders. Avoid adding overlapping aggregates that enable subtraction to recover suppressed cells.
+
+## Bonus sections
+
+Daytime Customer Behavior compares equal 56-day windows and retrospective night-customer cohorts; these are associations, not causal estimates. It also displays the frozen Phase 5 randomized daytime and overall ITT outcomes with the full assigned-user denominator. Demand Forecast displays November 23–December 20, 2026, with 80% conditional residual-block intervals based on four aligned residual weeks. Scenario economics hold observed mix and all eligible 28 store nights constant. Ask the Data uses deterministic semantic routing and returns source, scope, units, scenario and limitations. See [Ask the Data guide](ASK_THE_DATA_GUIDE.md).

@@ -2,7 +2,7 @@
 import json,os,shutil,subprocess,sys,time,urllib.request
 from pathlib import Path
 R=Path(__file__).resolve().parents[1];dest=R/'.tmp/public_dashboard_simulation';dest.mkdir(exist_ok=True)
-files=[R/'streamlit_app.py',R/'dashboard/logic.py',R/'.streamlit/config.toml',*list((R/'dashboard/data').glob('*.csv')),*list((R/'dashboard/data').glob('*.json'))]
+files=[R/'streamlit_app.py',R/'dashboard/logic.py',R/'dashboard/ask.py',R/'.streamlit/config.toml',*list((R/'dashboard/data').glob('*.csv')),*list((R/'dashboard/data').glob('*.json'))]
 for p in files:
  out=dest/p.relative_to(R);out.parent.mkdir(parents=True,exist_ok=True);shutil.copyfile(p,out)
 code='''from streamlit.testing.v1 import AppTest
@@ -11,10 +11,10 @@ import json,time
 start=time.perf_counter()
 a=AppTest.from_file('streamlit_app.py',default_timeout=30).run()
 assert not a.exception
-for section in ['Executive Overview','Profitability Lab','Operational Diagnostics','Experiment Lab']:
+for section in ['Executive Overview','Profitability Lab','Operational Diagnostics','Experiment Lab','Daytime Customer Behavior','Demand Forecast','Ask the Data']:
  next(r for r in a.radio if r.label=='Section').set_value(section).run()
  assert not a.exception
-print(json.dumps({'sections_rendered':4,'seconds':time.perf_counter()-start}))
+print(json.dumps({'sections_rendered':7,'seconds':time.perf_counter()-start}))
 '''
 (dest/'check_render.py').write_text(code)
 start=time.perf_counter();render=subprocess.run([sys.executable,'check_render.py'],cwd=dest,capture_output=True,text=True,check=True)

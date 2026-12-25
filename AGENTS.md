@@ -11,7 +11,8 @@ Night is `[00:00,04:00)` IST. Launch is 2026-09-28 00:00 IST. The official twelv
 - Canonical delivered facts: local `data/processed/cleaned_delivered_orders.parquet`.
 - Canonical finances and store-night calendar: `src/finance.py` and local financial Parquet.
 - Experiment: `src/experiment.py`, outputs under `outputs/experiment/`.
-- Dashboard: `streamlit_app.py`, centralized calculations in `dashboard/logic.py`, public aggregate assets under `dashboard/data/`.
+- Dashboard: `streamlit_app.py`, centralized calculations in `dashboard/logic.py`, deterministic aggregate-only assistant in `dashboard/ask.py`, public aggregate assets under `dashboard/data/`.
+- Phase 7: daytime cohort analysis in `scripts/run_daytime_analysis.py`, forecast in `src/forecast.py` / `scripts/run_forecast.py`, assistant in `dashboard/ask.py`.
 - Never publish raw datasets, customer-level Parquet, customer/order identifiers, credentials, or private transaction histories.
 
 ## Integrity and reporting
@@ -22,7 +23,7 @@ Use the canonical finance engine for financial outputs. Scenario A is the litera
 Dashboard calculations must aggregate numerators and denominators before calculating ratios. Exact repeat customer counts are supported only by exported exact city-union/arm queries for the full eight-week night window; do not sum distinct counts. Experiment global ITT retains original assignment denominators, both arms, and zero-order users. Do not apply order-dependent filters and label the result ITT. Unsupported estimates must be unavailable, not fabricated.
 
 ## Phase status and gates
-Phases 0–5 and dashboard subphases 6A–6D are implemented and validated. Phase 6E covers final review, documentation, GitHub commit/push, and fresh-clone verification. Phase 6F covers actual public Streamlit deployment. Do not claim those complete until evidence exists. Phase 7 is not started. Follow the user’s current phase authorization; preserve earlier work and do not rebuild it unnecessarily.
+Phases 0–6 are complete. Phase 7 bonus features cover daytime customer behavior (7A), four-week demand forecast (7B), Ask the Data (7C), and dashboard integration (7D). The final regression, privacy review, fresh-clone validation, Git publication and deployment check (7E) must be evidenced before calling Phase 7 complete. Forecast target dates have elapsed as of 2026-12-25, but no post-2026-11-22 actuals were supplied; describe it as an archived forecast-origin exercise. Preserve earlier analytical outputs and do not rebuild them unnecessarily.
 
 ## Validation and Git publication
 For an authorized completed phase, run its complete relevant pipelines and tests, inspect intended public/staged files for privacy and secrets, fix failures, commit genuine completed work, push `origin/main`, fetch the remote, and verify local HEAD equals remote HEAD. Do not ask the user to push manually when authorization was already given. Do not commit unfinished or unrelated work. Report exact commands and observed results. A GitHub push is not proof of Streamlit deployment.

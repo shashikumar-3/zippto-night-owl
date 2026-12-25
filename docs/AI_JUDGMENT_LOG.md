@@ -28,3 +28,11 @@ Final executed evidence: cleaning 24/24 checks; financial analysis 148/148; expe
 After push, a depth-1 GitHub clone at commit `1c544e29c3aead1b4e6a6ea761009563178eb784` installed declared requirements in a new venv. AppTest exercised all four sections plus scenario B, Mumbai, week 8 without exceptions; the clone Streamlit health endpoint returned `ok`. The cloned dashboard used its committed aggregate files and contained no raw input or customer-level Parquet.
 
 The user supplied the live Streamlit URL. Browser review first saw the shell; after waiting, the deployed dashboard loaded. All four sections and the experiment recommendation were visible, and scenario B switched. This was a loading delay, not a code correction. Signed-out access was not separately tested.
+
+## Phase 7 — confirmed implementation issues and checks
+
+The first daytime cohort run failed because the cost table stores rider cost as text; the query was corrected with an explicit numeric cast, and scenario A/B contribution totals then reconciled with the canonical ledger. This was an implementation error, not a change to the cost source.
+
+The first Ask the Data version had an indentation error in the experiment branch; pytest caught it at import and it was corrected. Tests then exposed intent-routing mistakes: an on-time day/night comparison was classified as night share, and a week 8 frequency query was not routed to the frozen weekly experiment result. The metric priority and weekly intent routing were corrected and covered with regression prompts. The assistant's phrasing for exact repeat now includes selected city scope. Daytime cross-band question routing was added after a natural-language smoke query returned a generic unsupported response. Verification is in `tests/test_ask_data.py`; it exercises 40 prompts, precise cohort counts, repeat numerator/denominator and unsupported-scope behavior.
+
+The first isolated deployment harness copied only the original four-section code; it was updated to include `dashboard/ask.py` and exercise all seven sections. The observed run rendered seven sections, reported no missing-asset exception, and returned health `ok`. This is an isolated public-file simulation, not yet a fresh clone of the pushed Phase 7 commit. No screenshots or peak memory are claimed.

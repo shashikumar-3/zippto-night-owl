@@ -2,6 +2,7 @@
 import streamlit as st
 import plotly.graph_objects as go
 from dashboard.logic import load,filtered,kpis,exact_repeat,grouped
+from dashboard.ask import answer as answer_question
 st.set_page_config(page_title='Zippto Night Operations',layout='wide')
 st.markdown('<style>.stApp{background:#071426;color:#edf4ff}.block-container{max-width:1500px}h1,h2,h3{color:#edf4ff}[data-testid="stMetric"]{background:#10233b;border-radius:10px;padding:12px}</style>',unsafe_allow_html=True)
 st.caption('ZIP P TO / OPERATIONS INTELLIGENCE');st.title('Night Operations Command Center')
@@ -28,10 +29,12 @@ with st.sidebar:
  band=st.selectbox('Hour band',['All','night','day'],key='band')
  group=st.selectbox('Assignment arm',['All','control','free_delivery'],key='group')
  scenario=st.radio('Financial scenario',['A','B'],key='scenario',help='A: literal cost sheet. B: refunds reduce goods revenue base.')
-page=st.radio('Section',['Executive Overview','Profitability Lab','Experiment Lab','Operational Diagnostics'],horizontal=True)
+page=st.radio('Section',['Executive Overview','Profitability Lab','Experiment Lab','Operational Diagnostics','Daytime Customer Behavior','Demand Forecast','Ask the Data'],horizontal=True)
 rows=filtered(cube,selected,band,weeks,group);k=kpis(rows,scenario,[]);suffix=scenario.lower()
 st.caption(f"Operational scope: {', '.join(selected) or 'no cities'} | weeks {', '.join(map(str,weeks)) or 'none'} | {band} | {group} | scenario {scenario}")
-if page!='Experiment Lab' and not rows:st.info('No observations match these selections. Select a city and week.');st.stop()
+if page not in ['Executive Overview','Profitability Lab','Operational Diagnostics']:
+ st.caption('The sidebar above filters operational pages only; this section uses the independent scope controls shown below.')
+if page in ['Executive Overview','Profitability Lab','Operational Diagnostics'] and not rows:st.info('No observations match these selections. Select a city and week.');st.stop()
 if page=='Executive Overview':
  st.subheader('Night variable contribution is positive; full night operations lose money')
  st.caption('Portfolio conclusion across all cities and eight weeks, under both accounting scenarios. Cards below use your selections.')
@@ -65,7 +68,7 @@ elif page=='Operational Diagnostics':
  st.subheader('Privacy-safe city/date diagnostic')
  st.caption('Full-window night totals by selected cities; arm/week/band filters do not apply. These are city-date aggregates, not individual stores. Cells require at least five orders.')
  st.dataframe([r for r in load('store_nights.csv') if r['city'] in selected],hide_index=True)
-else:
+elif page=='Experiment Lab':
  st.info('Experiment controls are separate: operational city/week/band/arm filters are ignored. Both assigned arms are always retained. Scenario A/B affects global contribution outcomes only.')
  scope=st.selectbox('Experiment population',['Global ITT']+cities,key='exp_scope')
  core=load('exp_core_metrics.csv');by={r['metric']:r for r in core}
@@ -94,3 +97,55 @@ else:
  st.dataframe([r for r in load('exp_incremental_economics.csv') if r['metric']=='variable_contribution_'+suffix and r['population'].startswith('observed')],hide_index=True)
  st.caption('Scales to the observed treated population under no interference. Shared fixed costs are not treatment-caused; additional costs shown are explicit sensitivity assumptions.')
  st.success('Modify the offer and test alternative fee levels before expansion. Frequency rises, variable contribution falls, conversion improvement is inconclusive, and initial lift attenuates. Do not close cities based only on descriptive treatment subgroups.')
+elif page=='Daytime Customer Behavior':
+ st.subheader('Daytime behavior around night adoption')
+ st.caption('Descriptive cohorts use the full 56-day pre-launch and post-launch windows. Night customers are selected by a post-launch night order, so this comparison is not causal.')
+ city_options=['All']+cities
+ daytime_city=st.selectbox('Customer home city',city_options,key='daytime_city')
+ cohort_rows=[r for r in load('bonus_daytime_cohorts.csv') if r['city']==daytime_city]
+ if not cohort_rows:st.info('No public cohort aggregate is available for this city.')
+ else:
+  st.dataframe(cohort_rows,hide_index=True)
+  plot_rows=[r for r in cohort_rows if r['period'] in ['pre_launch_day','post_launch_day']]
+  fig=go.Figure()
+  for cohort_name in ['night_customer','no_night_order']:
+   subset=[r for r in plot_rows if r['cohort']==cohort_name]
+   fig.add_bar(name=cohort_name.replace('_',' '),x=[r['period'].replace('_',' ') for r in subset],y=[float(r['day_orders_per_assigned_user']) for r in subset])
+  chart(fig,'Day orders per assigned customer: matched 56-day windows')
+  ret=[r for r in load('bonus_retention.csv') if r['city']==daytime_city]
+  st.subheader('Daytime repeat and retention');st.dataframe(ret,hide_index=True)
+ itt=load('bonus_phase5_itt_daytime.csv');st.subheader('Randomized ITT evidence');st.dataframe(itt,hide_index=True)
+ st.caption('ITT includes every originally assigned user, including people with zero orders. Cohort comparisons are descriptive and may reflect selection; the randomized ITT is the causal evidence for the offer.')
+elif page=='Demand Forecast':
+ st.subheader('Four-week night demand forecast')
+ st.caption('Archived forecast-origin exercise: 23 Nov–20 Dec 2026, using data through 22 Nov 2026. The target dates have passed, but no later actuals are in the supplied dataset; these are forecast estimates, not observed results.')
+ fc_city=st.selectbox('Forecast geography',['All']+cities,key='forecast_city')
+ fc_scenario=st.radio('Forecast accounting scenario',['A','B'],horizontal=True,key='forecast_scenario')
+ daily=[r for r in load('forecast_daily.csv') if r['city']==fc_city]
+ weekly=[r for r in load('forecast_weekly.csv') if r['city']==fc_city]
+ financial=[r for r in load('forecast_financial.csv') if r['city']==fc_city and r['scenario']==fc_scenario]
+ if not daily:st.info('No forecast aggregate available for this selection.')
+ else:
+  fig=go.Figure();fig.add_scatter(x=[r['date'] for r in daily],y=[float(r['forecast']) for r in daily],name='Expected orders',mode='lines')
+  fig.add_scatter(x=[r['date'] for r in daily],y=[float(r['upper80']) for r in daily],name='80% upper',line=dict(width=0),showlegend=False)
+  fig.add_scatter(x=[r['date'] for r in daily],y=[float(r['lower80']) for r in daily],name='80% interval',fill='tonexty',line=dict(width=0))
+  chart(fig,'Expected night orders per day with conditional 80% interval')
+  st.dataframe(weekly,hide_index=True);st.subheader(f'Scenario {fc_scenario} forecast economics');st.dataframe(financial,hide_index=True)
+  st.caption('Moving average was selected by chronological rolling-origin backtests. Only eight post-launch weeks and four aligned residual blocks are available. Fixed costs assume all eligible stores operate for 28 nights; the interval omits model and policy uncertainty. Scenario A/B are accounting sensitivities, not causal predictions.')
+ st.subheader('Backtest comparison');st.dataframe(load('forecast_model_comparison.csv'),hide_index=True)
+elif page=='Ask the Data':
+ st.subheader('Grounded natural-language query assistant')
+ st.caption('Answers use only validated public aggregate files and fixed semantic rules. This is not an unrestricted LLM and does not execute SQL or Python.')
+ with st.form('ask_form'):
+  question=st.text_input('Ask about orders, margin, experiment, daytime behavior or forecast',placeholder='How many night buyers also ordered during the day?')
+  submitted=st.form_submit_button('Ask')
+ if submitted:
+  response=answer_question(question)
+  if response['status']=='answer':st.success(response['answer'])
+  elif response['status']=='clarification':st.info(response['answer'])
+  else:st.warning(response['answer'])
+  st.caption(f"Scope: {response['scope']} | Units: {response['units']} | Source: {response['source']}")
+  if response.get('scenario'):st.caption(f"Accounting scenario: {response['scenario']}")
+  if response.get('limitations'):st.caption(f"Limitations: {response['limitations']}")
+  if response.get('data'):st.dataframe(response['data'],hide_index=True)
+ st.markdown('Example: “night repeat rate in Mumbai”, “week 3 night orders per assigned user”, “forecast contribution under scenario B”.')

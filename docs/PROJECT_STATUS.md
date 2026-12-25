@@ -15,7 +15,13 @@ The validated full-window answers remain 173,726 post-launch delivered orders, g
 - Phase 6E: complete; commit `1c544e29c3aead1b4e6a6ea761009563178eb784` is pushed and a fresh clone passed app render/health checks.
 - Phase 6F: deployed at [Zippto Night Operations Command Center](https://zippto-night-owl-an.streamlit.app/). Browser review confirmed all four sections and the Experiment Lab recommendation; scenario B switched successfully. The initial shell took several seconds to load the dashboard. Signed-out/incognito access has not been separately tested.
 
-Phase 7 is not started. Chrome review covered the deployed dashboard at desktop size; a 1960x887 screenshot was captured but not saved. Narrow-screen layout and peak memory were not measured. Phase 6 evidence is in `outputs/validation/dashboard_*.json` and `docs/PHASE6_PROGRESS.md`.
+## Phase 7 bonus implementation (current work)
+- 7A daytime customer analysis: computed on equal 56-day windows, keeps the 42,000 assigned population and reports retrospective night-customer cohorts separately from randomized ITT. Night customers: 8,968; 7,740 also placed a daytime order; 6,224 placed at least two daytime orders. Descriptive cohort/day-frequency comparison cannot establish cannibalization. Scenario A/B aggregates and independent canonical checks are present.
+- 7B forecast: daily post-launch data through 2026-11-22 only; 56 observations and no pre-launch structural zeros. Rolling-origin comparison selected seven-day moving averages by city. Four-week portfolio point forecast is 14,152 orders; 80% conditional residual-block range 13,961–14,299, based on only four aligned residual blocks.
+- 7C Ask the Data: deterministic public-aggregate semantic router, no external API, arbitrary SQL/Python execution, or customer-level data. Supports official questions, filtered KPIs, experiment, daytime and forecast topics, with clarification/rejection for unsupported scopes. Thirty-plus prompts are covered by tests.
+- 7D dashboard integration: seven sections render in the isolated public-file simulation. Full local pytest and analytical checks now pass. The current changes are local; commit/push, an actual fresh clone and updated deployment verification are pending.
+
+Phase 6 evidence is in `outputs/validation/dashboard_*.json` and `docs/PHASE6_PROGRESS.md`. Desktop browser review previously covered the four-section app. Phase 7 screenshot and narrow-screen checks have not been performed.
 
 ## Architecture and limits
 Canonical data remains local and ignored. The dashboard uses only compact aggregate assets in `dashboard/data/`; it does not need raw or user-level data at runtime. Repeat filters are exact only for full-window night queries across supported city unions and assignment-arm selections. Global experiment effects preserve both arms and all assigned users. Allocated fixed costs are not causal treatment expenses.

@@ -1,0 +1,32 @@
+﻿# Phase 7 progress
+
+Base commit before bonus work: `66de944aec21c4119975fe1986bfa93c73ca9b99`. Phase 0–6 implementation and validated metric outputs are preserved. Current Phase 7 source and bonus assets remain local pending the publication gate.
+
+## 7A — Daytime customer behavior: complete
+
+`scripts/run_daytime_analysis.py` generated city/cohort/period summaries and scenario A/B economics; `reports/DAYTIME_CUSTOMER_ANALYSIS.md` defines all windows and denominators. Pre and post windows each span 56 days (Aug 3–Sep 27; Sep 28–Nov 22). All 42,000 assigned users are retained. Post-launch night customers: 8,968; also active in daytime: 7,740; with at least two daytime orders: 6,224. Night repeat: 7,687. Customer cohorts are descriptive and self-selected. Frozen daytime and overall ITT estimates remain separate. Day orders/GMV/contribution reconcile to canonical finance in both scenarios. Three bonus tests pass.
+
+## 7B — Four-week forecast: complete
+
+`src/forecast.py` and `scripts/run_forecast.py` use only daily post-launch night orders through Nov 22, 2026. Four rolling origins test 7-day horizons; no pre-launch structural zeros are included. Moving average 7 won by MAE for each city and the bottom-up portfolio. The Nov 23–Dec 20 forecast is 14,152 orders, with conditional 80% residual-block range 13,961–14,299. City points: Bengaluru 4,892; Gurugram 2,476; Hyderabad 2,340; Mumbai 4,444. Portfolio expected full contribution is INR -341,162 (scenario A) or INR -381,421 (scenario B), including INR 1,030,400 fixed cost; break-even at held mix is about 21,157 or 22,469 orders. As of Dec 25 these dates have elapsed, but no post-cutoff actuals are supplied, so this is an archived forecast-origin exercise. Four tests pass.
+
+## 7C — Ask the Data: complete
+
+`dashboard/ask.py` routes natural-language questions over allowlisted public aggregates, without external APIs or executing user SQL/Python. It supports all official question IDs, paraphrases, filtered KPI, repeat, experiment, daytime, forecast, scenario and ranking questions; unsupported/ambiguous scopes are clarified or refused. `tests/test_ask_data.py` exercises 41 prompts plus repeat, cohort, and scope reconciliations. Guide: `docs/ASK_THE_DATA_GUIDE.md`.
+
+## 7D — Dashboard integration: complete
+
+`streamlit_app.py` adds Daytime Customer Behavior, Demand Forecast and Ask the Data while preserving the four Phase 6 sections. Bonus sections declare their scope separately from sidebar operational filters. `scripts/test_dashboard_isolated.py` uses only an explicit public file list, renders all seven sections and checks the Streamlit health endpoint. Latest measured isolated simulation: 36 public files, 19.04 seconds overall, 6.12 seconds AppTest render portion, health `ok`. Peak memory and screenshots were not measured.
+
+## 7E — Local final validation: passed; publication pending
+
+- `scripts/run_pipeline.py`: PASS, 24/24 quality checks; 316,981 delivered rows; 102,224 UTC raw rows; 3,702 duplicate rows.
+- `scripts/run_analysis.py`: PASS, 148/148 financial checks.
+- `scripts/run_experiment.py`: PASS, 21 checks plus all listed independent/privacy checks.
+- `scripts/run_daytime_analysis.py` and `scripts/run_forecast.py`: both PASS.
+- `.venv/Scripts/python.exe -m pytest -q`: 37 passed after the final assistant/UI changes.
+- `scripts/test_dashboard_isolated.py`: all seven sections rendered, no missing-asset crash, health `ok`.
+- `.tmp/phase7_baseline.json` hashes for all twelve answer outputs, finance outputs and Phase 5 experiment outputs match after reruns.
+- Public aggregate assets total 368,252 bytes; ID-pattern and credential-pattern scan found none. Raw and customer-level files are ignored and absent from the deployment simulation.
+
+Remaining: run final tests after the last small UI/assistant edits; finish docs, inspect staged content; commit and push; clone remote at the new SHA and verify all seven sections; attempt current public Streamlit URL. Deployment checks via web fetch returned an inaccessible result and Python urllib hit a redirect loop; browser-level update verification is not claimed.

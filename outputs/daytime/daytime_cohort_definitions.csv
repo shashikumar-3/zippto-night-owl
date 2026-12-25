@@ -1,0 +1,3 @@
+cohort,definition,includes_zero_day_orders
+night_customer,"At least one delivered night order [00:00,04:00) IST during 2026-09-28 through 2026-11-22",yes
+no_night_order,"No delivered night order in the same post-launch window; includes all other assigned users, including zero-order users",yes

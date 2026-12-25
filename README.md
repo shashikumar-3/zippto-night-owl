@@ -13,7 +13,7 @@ See [all twelve business answers and SQL](reports/12_BUSINESS_ANSWERS.md), [unit
 
 ## Dashboard
 
-**Live dashboard:** [Zippto Night Operations Command Center](https://zippto-night-owl-an.streamlit.app/). The Streamlit dashboard has Executive Overview, Profitability Lab, Experiment Lab, and Operational Diagnostics sections. Its committed `dashboard/data/` assets are compact aggregate tables; the app does not need the raw dataset, customer-level Parquet, or credentials. The public export retains exact repeat numerator/denominator counts for the supported city-union/assignment-arm combinations and suppresses low-count city/date diagnostics. See [dashboard guide](docs/DASHBOARD_GUIDE.md) and [deployment instructions](docs/DASHBOARD_DEPLOYMENT.md).
+**Live dashboard:** [Zippto Night Operations Command Center](https://zippto-night-owl-an.streamlit.app/). The app includes Executive Overview, Profitability Lab, Experiment Lab, Operational Diagnostics, Daytime Customer Behavior, Demand Forecast and Ask the Data. Committed `dashboard/data/` assets are aggregate-only; raw data, customer-level Parquet and credentials are not needed at runtime. Daytime customer cohorts are descriptive; randomized ITT results stay separate. The 23 Nov–20 Dec 2026 forecast uses data through 22 Nov and is not a future actual. Ask the Data is a deterministic semantic assistant over allowlisted aggregates, not an unrestricted LLM. See the [dashboard guide](docs/DASHBOARD_GUIDE.md), [daytime analysis](reports/DAYTIME_CUSTOMER_ANALYSIS.md), [forecast report](reports/DEMAND_FORECAST.md), [Ask the Data guide](docs/ASK_THE_DATA_GUIDE.md) and [deployment instructions](docs/DASHBOARD_DEPLOYMENT.md).
 
 Run locally:
 
@@ -42,6 +42,8 @@ python -m venv .venv
 .\.venv\Scripts\python.exe scripts\run_analysis.py
 .\.venv\Scripts\python.exe scripts\run_experiment.py
 .\.venv\Scripts\python.exe scripts\export_dashboard_data.py
+.\.venv\Scripts\python.exe scripts\run_daytime_analysis.py
+.\.venv\Scripts\python.exe scripts\run_forecast.py
 .\.venv\Scripts\python.exe -m pytest -q
 ```
 
@@ -52,7 +54,7 @@ DuckDB is configured to 512 MB and one thread, with disk spills under `.tmp`. De
 - `src/`, `sql/`, `scripts/`: cleaning, canonical finance, official answer queries, experiment analysis, dashboard export and checks.
 - `data/`: local raw/processed data; excluded from publication.
 - `outputs/`: reproducible audit and analytical results. Customer-level and transaction-level files are excluded.
-- `dashboard/logic.py`, `dashboard/data/`, `streamlit_app.py`: centralized KPI logic, public aggregate assets and app.
+- `dashboard/logic.py`, `dashboard/ask.py`, `dashboard/data/`, `streamlit_app.py`: centralized KPI logic, semantic query routing, public aggregate assets and app.
 - `reports/`: business answers, unit economics and experiment readout.
 - `docs/`: contracts, audit trail, methodology, project status and dashboard instructions.
 - `tests/`: foundation, financial, experiment and dashboard regression tests.
@@ -65,4 +67,4 @@ Privacy review found no customer/order identifiers in public dashboard assets. A
 
 ## Current status
 
-Phases 0–5 and Phase 6A–6F are complete. Dashboard code is committed and pushed; a fresh clone passed all-section AppTest and Streamlit health checks, and the deployed public dashboard was browser-checked. See [project status](docs/PROJECT_STATUS.md) and [deployment details](docs/DASHBOARD_DEPLOYMENT.md). Phase 7 is not started.
+Phases 0–6 are complete. Phase 7 daytime analysis, four-week forecast, Ask the Data and seven-section dashboard integration are implemented and locally validated. Phase 7 publication is pending the final commit/push and fresh-clone check; the updated live deployment has not been verified. See [project status](docs/PROJECT_STATUS.md) and [Phase 7 progress](docs/PHASE7_PROGRESS.md).
