@@ -13,9 +13,9 @@ The validated full-window answers remain 173,726 post-launch delivered orders, g
 
 ## Current authorized work
 - Phase 6E: complete; commit `1c544e29c3aead1b4e6a6ea761009563178eb784` is pushed and a fresh clone passed app render/health checks.
-- Phase 6F: Streamlit Community Cloud sign-in is required. No public deployment is claimed until the account-authorized publish and anonymous URL checks succeed.
+- Phase 6F: deployed at [Zippto Night Operations Command Center](https://zippto-night-owl-an.streamlit.app/). Browser review confirmed all four sections and the Experiment Lab recommendation; scenario B switched successfully. The initial shell took several seconds to load the dashboard. Signed-out/incognito access has not been separately tested.
 
-Phase 7 is not started. Chrome review covered overview/profitability; a 1960x887 browser screenshot was captured but not saved. Narrow-screen layout and peak memory are not measured. Public deployment remains unverified. Phase 6 evidence is in `outputs/validation/dashboard_*.json` and `docs/PHASE6_PROGRESS.md`.
+Phase 7 is not started. Chrome review covered the deployed dashboard at desktop size; a 1960x887 screenshot was captured but not saved. Narrow-screen layout and peak memory were not measured. Phase 6 evidence is in `outputs/validation/dashboard_*.json` and `docs/PHASE6_PROGRESS.md`.
 
 ## Architecture and limits
 Canonical data remains local and ignored. The dashboard uses only compact aggregate assets in `dashboard/data/`; it does not need raw or user-level data at runtime. Repeat filters are exact only for full-window night queries across supported city unions and assignment-arm selections. Global experiment effects preserve both arms and all assigned users. Allocated fixed costs are not causal treatment expenses.

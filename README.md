@@ -13,7 +13,7 @@ See [all twelve business answers and SQL](reports/12_BUSINESS_ANSWERS.md), [unit
 
 ## Dashboard
 
-The Streamlit dashboard has Executive Overview, Profitability Lab, Experiment Lab, and Operational Diagnostics sections. Its committed `dashboard/data/` assets are compact aggregate tables; the app does not need the raw dataset, customer-level Parquet, or credentials. The public export retains exact repeat numerator/denominator counts for the supported city-union/assignment-arm combinations and suppresses low-count city/date diagnostics. See [dashboard guide](docs/DASHBOARD_GUIDE.md) and [deployment instructions](docs/DASHBOARD_DEPLOYMENT.md).
+**Live dashboard:** [Zippto Night Operations Command Center](https://zippto-night-owl-an.streamlit.app/). The Streamlit dashboard has Executive Overview, Profitability Lab, Experiment Lab, and Operational Diagnostics sections. Its committed `dashboard/data/` assets are compact aggregate tables; the app does not need the raw dataset, customer-level Parquet, or credentials. The public export retains exact repeat numerator/denominator counts for the supported city-union/assignment-arm combinations and suppresses low-count city/date diagnostics. See [dashboard guide](docs/DASHBOARD_GUIDE.md) and [deployment instructions](docs/DASHBOARD_DEPLOYMENT.md).
 
 Run locally:
 
@@ -65,4 +65,4 @@ Privacy review found no customer/order identifiers in public dashboard assets. A
 
 ## Current status
 
-Phases 0–5 and Phase 6A–6E are complete. Dashboard code is committed and pushed; a fresh clone passed all-section AppTest and Streamlit health checks. Public Streamlit Community Cloud deployment remains pending account sign-in; there is no live dashboard URL yet. See [project status](docs/PROJECT_STATUS.md) and [deployment steps](docs/DASHBOARD_DEPLOYMENT.md). Phase 7 is not started.
+Phases 0–5 and Phase 6A–6F are complete. Dashboard code is committed and pushed; a fresh clone passed all-section AppTest and Streamlit health checks, and the deployed public dashboard was browser-checked. See [project status](docs/PROJECT_STATUS.md) and [deployment details](docs/DASHBOARD_DEPLOYMENT.md). Phase 7 is not started.
