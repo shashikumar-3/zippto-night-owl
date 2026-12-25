@@ -13,7 +13,7 @@ See [all twelve business answers and SQL](reports/12_BUSINESS_ANSWERS.md), [unit
 
 ## Dashboard
 
-**Previously deployed URL:** [Zippto Night Operations Command Center](https://zippto-night-owl-an.streamlit.app/). Phase 7 code is now pushed, but the updated public deployment could not be verified from this environment. The app has Executive Overview, Profitability Lab, Experiment Lab, Operational Diagnostics, Daytime Customer Behavior, Demand Forecast and Ask the Data. Committed `dashboard/data/` assets are aggregate-only; raw data, customer-level Parquet and credentials are not needed at runtime. Daytime customer cohorts are descriptive; randomized ITT results stay separate. The 23 Nov–20 Dec 2026 forecast uses data through 22 Nov and is an archived forecast-origin exercise without later actuals. Ask the Data is deterministic over allowlisted aggregates, not an unrestricted LLM. See the [dashboard guide](docs/DASHBOARD_GUIDE.md), [daytime analysis](reports/DAYTIME_CUSTOMER_ANALYSIS.md), [forecast report](reports/DEMAND_FORECAST.md), [Ask the Data guide](docs/ASK_THE_DATA_GUIDE.md) and [deployment instructions](docs/DASHBOARD_DEPLOYMENT.md).
+**Previously deployed URL:** [Zippto Night Operations Command Center](https://zippto-night-owl-an.streamlit.app/). Phase 7 code is now pushed, but the updated public deployment could not be verified from this environment. The app has Executive Overview, Profitability Lab, Experiment Lab, Operational Diagnostics, Daytime Customer Behavior, Demand Forecast and Ask the Data. Committed `dashboard/data/` assets are aggregate-only; raw data, customer-level Parquet and credentials are not needed at runtime. Daytime customer cohorts are descriptive; randomized ITT results stay separate. The 23 Nov–20 Dec 2026 forecast uses data through 22 Nov and is an archived forecast-origin exercise without later actuals. Ask the Data uses Gemini for structured intent extraction when a key is configured, then retrieves every numerical result from validated allowlisted aggregates; deterministic fallback is available. It is not an unrestricted LLM. See the [dashboard guide](docs/DASHBOARD_GUIDE.md), [daytime analysis](reports/DAYTIME_CUSTOMER_ANALYSIS.md), [forecast report](reports/DEMAND_FORECAST.md), [Ask the Data guide](docs/ASK_THE_DATA_GUIDE.md) and [deployment instructions](docs/DASHBOARD_DEPLOYMENT.md).
 
 Run locally:
 
@@ -68,3 +68,21 @@ Privacy review found no customer/order identifiers in public dashboard assets. A
 ## Current status
 
 Phases 0–6 are complete. Phase 7 daytime analysis, four-week forecast, Ask the Data and seven-section dashboard integration are implemented, validated, pushed and fresh-clone checked. The updated Streamlit Cloud deployment remains unverified. See [project status](docs/PROJECT_STATUS.md) and [Phase 7 progress](docs/PHASE7_PROGRESS.md).
+
+## Ask the Data configuration
+
+Gemini is optional. Without a key, Ask the Data uses its deterministic fallback. For local use, place the following in an ignored `.env` file (never commit the real value):
+
+```text
+GEMINI_API_KEY=your_key_here
+GEMINI_MODEL=gemini-3.5-flash-lite
+```
+
+On Streamlit Community Cloud, add the same settings under **App settings ? Secrets** as TOML:
+
+```toml
+GEMINI_API_KEY = "your_key_here"
+GEMINI_MODEL = "gemini-3.5-flash-lite"
+```
+
+The app sends the current question and bounded prior-turn context only. Gemini returns a schema-validated intent; the aggregate engine calculates all numbers. Requests time out and fall back deterministically on API or schema failures. Automated tests disable external requests.

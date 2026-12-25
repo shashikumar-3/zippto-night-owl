@@ -22,6 +22,39 @@ def unavailable(message, status='unsupported'):
     return dict(status=status,answer=message,data=[],source='Supported public aggregate catalog',scope='No estimate calculated',units='',scenario=None,limitations='No result was invented.')
 
 
+def friendly_fallback(question):
+    """Useful deterministic fallback for greetings, concepts and project questions."""
+    q=' '.join(str(question or '').lower().split())
+    if re.fullmatch(r'(hi|hello|hey|good morning|good afternoon|good evening)[!. ]*',q):
+        return result("Hi! I can help explore Zippto's orders, night profitability, delivery performance, experiment results, daytime customers and the four-week demand forecast.",source='Project overview',scope='Zippto Night Owl',limitations='Answers are grounded in validated aggregates; individual records are not available.')
+    if re.search(r'what (?:is|does) this project|what can you do|what data|what is zippto night owl|dashboard feature|project overview',q):
+        return result('Zippto Night Owl studies the first eight weeks of midnight-to-4 AM delivery in four cities, alongside the full 16-week order history. The dashboard covers executive KPIs, profitability, the randomized free-delivery test, operations, daytime customer behavior, demand forecasts and aggregate questions. Customer/order records are not exposed.',source='README.md; project documentation',scope='Project overview',limitations='Only supplied data and validated aggregate outputs are available.')
+    if re.search(r'capital of france|weather|sports score|write me a poem|unrelated',q):
+        return unavailable('I specialize in Zippto Night Owl business analytics. I can help with profitability, city performance, delivery operations, the free-delivery experiment or demand forecasts.')
+    if re.search(r'what is (?:aov|average order value)',q):
+        return result('AOV (average order value) is gross merchandise value divided by delivered orders. It describes average basket value before refunds.',source='Metric contract',scope='Business definition',units='INR per delivered order')
+    if re.search(r'what is (?:gmv|gross merchandise value)',q):
+        return result('GMV is the gross value of goods in delivered orders before refunds. Net GMV subtracts refunded GMV.',source='Metric contract',scope='Business definition',units='INR')
+    if re.search(r'what is contribution margin|explain contribution margin',q):
+        return result('Contribution margin is modeled platform revenue after discounts, less rider, packaging and applicable store costs. Variable contribution excludes shared fixed store-night expense; fully loaded contribution includes it.',source='Financial methodology',scope='Business definition',limitations='Refund treatment is shown under two accounting scenarios because the cost sheet does not resolve it.')
+    if re.search(r'confidence interval',q):
+        return result('A 95% confidence interval describes the range of estimates compatible with the procedure and observed data. It is not a 95% probability that this particular fixed interval contains the true effect.',source='Experiment methodology',scope='Statistical definition')
+    if re.search(r'statistical significance|p.value',q):
+        return result('A p-value measures how unusual observed data would be under a specified null model. It does not measure the probability that the null is true or establish business importance.',source='Experiment methodology',scope='Statistical definition')
+    if re.search(r'predict.*(?:next|year)|next year|annual forecast',q):
+        return unavailable('The available history supports an archived four-week night-demand forecast only, not a reliable annual profit prediction. I can show the four-week forecast and its scenario economics.')
+    if re.search(r'why.*hyderabad|hyderabad.*(?:bad|poor|perform)',q):
+        r=answer('night contribution per order in Hyderabad')
+        r['answer']='Hyderabad has the most negative night contribution per order in the observed city comparison. '+r['answer']+' The data identifies combined economics, but does not establish a causal reason; inspect order mix, rider cost, refunds and fixed store-night exposure before changing operations.'
+        r['limitations']='Observed association only; component differences do not establish causality.'
+        return r
+    if re.search(r'ceo|what should.*do next|how can we improve profitability|improve profitability|tell me something interesting',q):
+        exp=answer('Is free night delivery profitable?')
+        if 'interesting' in q:return result('A notable finding is that free delivery raised night-order frequency while reducing variable contribution per assigned user. '+exp['answer'],exp['data'],exp['source'],exp['scope'],exp['units'],exp.get('scenario'),exp['limitations'])
+        return result('Prioritize testing a smaller delivery-fee waiver or targeted offer before expansion. The randomized test increased night frequency but reduced variable contribution per assigned user; separately investigate city operations because allocated fixed costs are not automatically avoidable. '+exp['answer'],exp['data'],exp['source'],exp['scope'],exp['units'],exp.get('scenario'),exp['limitations'])
+    return unavailable('I could not safely identify the requested metric. Try a specific Zippto KPI, city comparison, experiment outcome, daytime cohort result or four-week forecast. For example: “What was night on-time delivery?” or “How did free delivery affect variable contribution?”','clarification')
+
+
 def numeric_rows(rows):
     output=[]
     for r in rows:
@@ -268,7 +301,7 @@ def answer(question, context=None):
             'contribution' if re.search(r'total.*(?:margin|contribution|profit|loss|earnings)|biggest loss(?!.*per order)',q) else 'contribution_per_order' if re.search(r'margin|contribution per|profit per|loss per order|loses? (?:the )?most money per order|least profitable|worst|most negative',q) else
             'contribution' if re.search(r'contribution|profit|loss|losing money|earnings',q) else
             'refunds' if 'refund' in q else 'gmv' if re.search(r'\bgmv\b|gross merchandise',q) else 'orders' if re.search(r'orders|deliveries|order volume',q) else None)
-    if metric is None:return unavailable('Supported topics include orders, GMV, AOV, margin, repeat, refunds, delivery performance, experiments, daytime cohorts and forecasts. Please specify one.','clarification')
+    if metric is None:return friendly_fallback(question)
     day=bool(re.search(r'\bday\b|daytime',q));night=bool(re.search(r'\bnight\b|late.night|overnight',q))
     default_night=bool(re.search(r'loses|loss|least profitable|worst|most negative',q) and re.search(r'\bcit(?:y|ies)\b',q)) and not (day or night)
     band='All' if (day and night) or metric=='night_share' else 'day' if day else 'night' if night or default_night else 'All'

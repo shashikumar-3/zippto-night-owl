@@ -13,3 +13,4 @@ data/quarantine/*
 outputs/**/*.parquet
 outputs/audit/row_reconciliation.csv
 outputs/audit/refund_reconciliation.csv
+.streamlit/secrets.toml

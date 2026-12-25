@@ -5,6 +5,8 @@ import streamlit as st
 import plotly.graph_objects as go
 from dashboard.logic import load,filtered,kpis,exact_repeat,grouped
 import dashboard.ask as ask_module
+from dashboard.gemini_client import extract_intent
+from dashboard.intent_engine import execute as execute_intent
 
 def answer_question(question, context=None):
  """Refresh a stale Ask module after Streamlit hot reload, preserving context."""
@@ -17,7 +19,25 @@ def answer_question(question, context=None):
  if not supports_context:
   ask_module=importlib.reload(ask_module)
   target=ask_module.answer
- return target(question,context)
+ calls=st.session_state.get('gemini_calls',0)
+ intent=None
+ if calls<40:
+  try:
+   st.session_state['gemini_calls']=calls+1
+   intent=extract_intent(question,context)
+  except Exception:
+   intent=None
+ if intent is not None:
+  previous_question=str((context or {}).get('question','')) if isinstance(context,dict) else ''
+  follow=re.fullmatch(r'\s*(?:and|what about|how about)\s+scenario\s+([ab])\s*\??\s*',str(question),re.I)
+  if follow and re.search(r'free|delivery|experiment|contribution|margin|profit',previous_question,re.I):
+   intent=intent.model_copy(update={'metric':'experiment_variable_contribution' if re.search(r'free|delivery|experiment',previous_question,re.I) else intent.metric,'analytical_intent':'experiment' if re.search(r'free|delivery|experiment',previous_question,re.I) else intent.analytical_intent,'scenario':follow.group(1).upper(),'experiment_group':'both'})
+  response=execute_intent(intent,question,context)
+  response['_assistant_mode']='Gemini intent + validated aggregate engine'
+  return response
+ response=target(question,context)
+ response['_assistant_mode']='Deterministic fallback' if calls<40 else 'Deterministic fallback (session usage limit)'
+ return response
 st.set_page_config(page_title='Zippto Night Operations',layout='wide')
 st.markdown('<style>.stApp{background:#071426;color:#edf4ff}.block-container{max-width:1500px}h1,h2,h3{color:#edf4ff}[data-testid="stMetric"]{background:#10233b;border-radius:10px;padding:12px}</style>',unsafe_allow_html=True)
 st.caption('ZIP P TO / OPERATIONS INTELLIGENCE');st.title('Night Operations Command Center')
@@ -150,7 +170,7 @@ elif page=='Demand Forecast':
  st.subheader('Backtest comparison');st.dataframe(load('forecast_model_comparison.csv'),hide_index=True)
 elif page=='Ask the Data':
  st.subheader('Ask the Data')
- st.caption('Answers use validated public aggregates and deterministic rules. No external model, SQL execution or private records.')
+ st.caption('Gemini identifies intent when configured; every number comes from validated public aggregates. The assistant falls back to deterministic routing, never executes SQL or exposes private records.')
  if 'ask_history' not in st.session_state:st.session_state.ask_history=[]
  if st.button('Clear conversation',key='clear_ask'):st.session_state.ask_history=[]
  suggestions=['Is free night delivery profitable?','Which city loses the most money per night order?','How many night customers also ordered during the day?','What is the four-week forecast for Mumbai?','What was the night on-time rate?']
@@ -162,6 +182,7 @@ elif page=='Ask the Data':
   with st.chat_message('user'):st.markdown(entry['question'])
   with st.chat_message('assistant'):
    response=entry['response']
+   st.caption(response.get('_assistant_mode','Deterministic fallback'))
    if response['status']=='answer' and response.get('presentation'):
     display=response['presentation']
     st.markdown(f"**{display['headline']}**")
@@ -184,6 +205,7 @@ elif page=='Ask the Data':
   prompt=suggested or question
   previous=st.session_state.ask_history[-1] if st.session_state.ask_history else None
   context=dict(previous['response'],question=previous['question']) if previous else None
-  response=answer_question(prompt,context)
+  with st.spinner('Understanding your question and checking the validated data…'):
+   response=answer_question(prompt,context)
   st.session_state.ask_history.append(dict(question=prompt,response=response))
   st.rerun()

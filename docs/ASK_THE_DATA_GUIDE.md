@@ -1,27 +1,23 @@
-# Ask the Data
+# Ask the Data guide
 
-The dashboard's Ask the Data section is a deterministic natural-language query assistant. It reads only committed, privacy-safe aggregate CSV/JSON assets through `dashboard/logic.py`. It does not use an external model or API, and it never executes user SQL, Python, file paths, or database commands. The interface uses Streamlit chat history, suggested questions and a clear button. Answers lead with a readable result; scope and source are in an expander. The experiment profitability answer uses a compact decision card with dynamically retrieved uplift, contribution effect and scaled loss.
+Ask the Data is a grounded business analytics assistant over committed, privacy-safe aggregate CSV/JSON assets. When configured, Gemini classifies the request into a strict Pydantic-validated intent (metric, scope, comparison, scenario, ranking and context). `dashboard/intent_engine.py` executes that intent directly using the validated aggregate readers; Gemini never calculates or supplies business numbers. If the key is absent, the response is malformed, the request times out, or the service is unavailable, the existing deterministic router in `dashboard/ask.py` answers or asks a targeted clarification.
 
-## Supported topics
+## Supported question types
 
-- All twelve fixed-scope official answers, by asking `Q1` through `Q12`.
-- Filtered delivered-order KPIs: orders, gross/net GMV, AOV, contribution, contribution per order, on-time rate, refund rate, night share, and exact night repeat rate.
-- City names and aliases (Bengaluru/Bangalore/BLR, Gurugram/Gurgaon, Hyderabad/Hyd, Mumbai/Bombay), numbered launch weeks, day/night bands, experiment group, and scenario A/B where the underlying aggregate supports the combination.
-- Experiment ITT results, supported single-city and single-week results, uncertainty, attenuation, and city interaction tests.
-- Daytime cohort and retention summaries; four-week forecast and scenario economics.
+It supports the twelve official questions, filtered operational KPIs, city rankings and comparisons, both accounting scenarios, exact repeat rates for supported full-window city/arm unions, experiment effects and uncertainty, daytime cohorts, the archived four-week forecast, break-even scenarios, project explanations, basic analytical concepts and business-reasoning questions grounded in verified results. Greetings receive a brief welcome. Irrelevant questions are redirected. Individual customer/order requests are explicitly refused. Complex requests may return multiple supported metrics; ambiguous scope is clarified instead of guessed.
 
-Operational city filters refer to **order city**. Daytime cohort city refers to the customer's **home city** in the frozen cohort aggregate. Those populations must not be silently compared as the same geographic cut. City aliases and a few common misspellings are normalized, while unsupported locations are rejected.
+## Scope and limitations
 
-## Scope and guardrails
+The experiment view keeps the complete assigned-user population and both arms. Shared fixed store costs are accounting allocations and are not treated as treatment-caused expenses. Retrospective night-customer comparisons are descriptive. Forecasts are archived estimates, not later actuals. Repeat rates require the full eight-week night window. Gemini intent errors never authorize SQL, code, filesystem access, private records or fabricated values. Conversation context is bounded to the current question and one prior assistant turn. Each session is capped at 40 attempted Gemini requests; each request has a short timeout and at most one retry.
 
-Official question IDs retain their official scope. Repeat rate uses exact distinct counts from the 45 supported city-union/assignment-arm combinations; partial-week or hour-filtered repeat is unavailable. Experiment comparisons preserve both original assignment arms and zero-order users. A city or one-week ITT result is returned only from the frozen Phase 5 subgroup table. Unsupported multi-city/week inference is rejected. Conditional AOV is descriptive. Shared store fixed-cost allocations are not causal treatment costs.
+## Configuration
 
-Forecast questions return expected counts, not future actuals. Financial forecast answers hold historical variable mix and the eligible store-night operating calendar constant. Daytime night-customer cohorts are selected retrospectively and are descriptive, not causal.
+Local `.env` (ignored by Git): `GEMINI_API_KEY=...` and optionally `GEMINI_MODEL=gemini-3.5-flash-lite`. Streamlit Cloud Secrets use top-level TOML keys with the same names. Tests set `ZIPTO_DISABLE_GEMINI=1` so automated runs never contact the provider. Do not place a real key in source, issue text, logs, screenshots or Git.
 
-If a question could mean gross GMV, net GMV, AOV, or contribution, the assistant asks which measure is intended. Unknown cities, unsupported filters, requests for customer/order records, SQL, credentials, or private files are refused. Answers show scope, units, source and limitations in the interface.
+## Main code and tests
 
-Follow-ups such as “What about Mumbai?” inherit only a prior supported operational metric. They cannot transform a fixed-scope official answer, a forecast or a randomized experiment result into an unvalidated city estimate. Scenario A/B follow-ups are accepted for financial metrics. Other ambiguous follow-ups request clarification. City-loss comparisons default to **night orders** and disclose this default; “per order” and “total loss” remain distinct. “Most profitable city” without a denominator asks whether the user means total contribution or contribution per order.
-
-## Reproduction and tests
-
-The router is `dashboard/ask.py`; the Streamlit entry point calls it from `streamlit_app.py`. Its supported question matrix and safety behavior are covered in `tests/test_ask_data.py`, including five actual browser acceptance failures and 56 city/band numeric cases. Run `python -m pytest -q tests/test_ask_data.py`.
+- `dashboard/gemini_client.py`: key/model loading, bounded Gemini call and schema validation.
+- `dashboard/intent_engine.py`: direct validated-intent execution over public aggregates.
+- `dashboard/ask.py`: deterministic fallback, privacy refusal, project/concept help and conversation follow-up rules.
+- `streamlit_app.py`: chat UI, session cap and stale-callable recovery adapter.
+- `tests/test_gemini_intent.py`, `tests/test_ask_data.py`: mocked provider failures, numerical routing and chat behavior.

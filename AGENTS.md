@@ -11,7 +11,7 @@ Night is `[00:00,04:00)` IST. Launch is 2026-09-28 00:00 IST. The official twelv
 - Canonical delivered facts: local `data/processed/cleaned_delivered_orders.parquet`.
 - Canonical finances and store-night calendar: `src/finance.py` and local financial Parquet.
 - Experiment: `src/experiment.py`, outputs under `outputs/experiment/`.
-- Dashboard: `streamlit_app.py`, centralized calculations in `dashboard/logic.py`, deterministic aggregate-only assistant in `dashboard/ask.py`, public aggregate assets under `dashboard/data/`.
+- Dashboard: `streamlit_app.py`, centralized calculations in `dashboard/logic.py`, optional Gemini intent client in `dashboard/gemini_client.py`, structured aggregate executor in `dashboard/intent_engine.py`, and deterministic fallback in `dashboard/ask.py`, public aggregate assets under `dashboard/data/`.
 - Phase 7: daytime cohort analysis in `scripts/run_daytime_analysis.py`, forecast in `src/forecast.py` / `scripts/run_forecast.py`, assistant in `dashboard/ask.py`.
 - Never publish raw datasets, customer-level Parquet, customer/order identifiers, credentials, or private transaction histories.
 
@@ -30,3 +30,7 @@ For an authorized completed phase, run its complete relevant pipelines and tests
 
 ## Documentation
 Keep `docs/PROJECT_STATUS.md` current. Record actual AI assistance, errors, causes, corrections, and verification in `docs/AI_JUDGMENT_LOG.md`; distinguish implementation defects from reporting mistakes. Preserve known limitations and do not claim participant manual review unless performed.
+
+
+## Gemini assistant safeguards
+Gemini is optional and only classifies user intent. Execute validated intent fields through `dashboard/intent_engine.py`; never convert model output into executable SQL/Python or let the model provide business numbers. Load `GEMINI_API_KEY` only from environment, ignored local `.env`, or Streamlit Secrets. Never print the key or include `.env` in Git. Use bounded question/context payloads, strict schema validation, short timeout, one retry and deterministic fallback. Preserve explicit refusal for individual records. Automated tests must set `ZIPTO_DISABLE_GEMINI=1` and use mocks; test real provider connectivity separately without displaying credentials.
