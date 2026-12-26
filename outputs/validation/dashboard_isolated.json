@@ -5,9 +5,9 @@
   "health": "ok",
   "render": {
     "sections_rendered": 7,
-    "seconds": 3.654784100013785
+    "seconds": 3.6572630000009667
   },
-  "total_seconds": 9.303842699999223,
+  "total_seconds": 9.431457399972714,
   "missing_asset_error_handled": true,
   "private_data_copied": false,
   "peak_memory": "not measured",

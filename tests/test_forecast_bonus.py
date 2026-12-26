@@ -48,6 +48,12 @@ def test_forecast_horizon_intervals_and_global_reconciliation():
         parts=[r for r in rows if r['date']==day]
         assert sum(float(r['forecast']) for r in parts if r['city']!='All')==pytest.approx(next(float(r['forecast']) for r in parts if r['city']=='All'))
 
+def test_forecast_report_keeps_archived_target_limitation():
+    report=(ROOT/'reports/DEMAND_FORECAST.md').read_text(encoding='utf-8')
+    assert 'target dates have elapsed' in report
+    assert 'ends on November 22, 2026' in report
+    assert 'does not claim realized forecast accuracy' in report
+
 def test_forecast_finance_from_canonical_costs():
     with connect() as d:
         load_financial_views(d)

@@ -1,8 +1,8 @@
 # Four-week night demand forecast
 
-Forecast period: November 23–December 20, 2026. Training uses only the 56 post-launch days through November 22; pre-launch structural zeros are excluded. No future actuals exist in this analysis.
+Forecast period: November 23 to December 20, 2026. Training uses only the 56 post-launch days through November 22; pre-launch structural zeros are excluded. No future actuals exist in this analysis.
 
-This is an archived forecast-origin exercise: as of December 25, 2026 the forecast target dates have elapsed, but the supplied source data ends November 22. No post-cutoff actuals were created or used, so the report does not claim realized accuracy for the target window.
+Archived forecast-origin exercise: the target dates have elapsed, but the supplied order data ends on November 22, 2026. No later actuals were created or used, so this report does not claim realized forecast accuracy.
 
 ## Backtest comparison
 

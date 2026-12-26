@@ -67,7 +67,7 @@ Privacy review found no customer/order identifiers in public dashboard assets. A
 
 ## Current status
 
-Phases 0–6 are complete. Phase 7 daytime analysis, four-week forecast, Ask the Data and seven-section dashboard integration are implemented, validated, pushed and fresh-clone checked. The updated Streamlit Cloud deployment remains unverified. See [project status](docs/PROJECT_STATUS.md) and [Phase 7 progress](docs/PHASE7_PROGRESS.md).
+Phases 0–7F are implemented. The independent end-to-end audit is recorded in [docs/INDEPENDENT_AUDIT.md](docs/INDEPENDENT_AUDIT.md). Local analytical pipelines, regression tests and the seven-section public-file smoke test passed during that audit. The supplied forecast is an archived forecast-origin exercise (data ends 2026-11-22), not realized forecast performance. The Streamlit Cloud URL is listed above, but live deployment is not independently verified from this environment. See [project status](docs/PROJECT_STATUS.md) and [Phase 7 progress](docs/PHASE7_PROGRESS.md).
 
 ## Ask the Data configuration
 

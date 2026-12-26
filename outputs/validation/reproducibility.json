@@ -1,12 +1,14 @@
 {
   "status": "PASS",
-  "files_checked": 21,
+  "files_checked": 23,
   "changed_files": [],
   "sha256": {
     "data\\processed\\cleaned_delivered_orders.parquet": "def2688805a44958cc2029eab2eb3ea410e7bae7b807240a3921c768ff195177",
     "data\\processed\\cost_rider_by_hour.parquet": "6c96d50db3653b033bc471a292d57ddd3b45ae6da75a67c178e63bb2b21139a6",
     "data\\processed\\customers.parquet": "52d35673de1fead2b7437aa70370737683b7ea2b446226fe7290d1b6fcdb5bb8",
     "data\\processed\\experiment_assignment.parquet": "96b500e3536347d788cbbcbe1a7c329b873d173cf29227c737005b5c66e67bd7",
+    "data\\processed\\experiment_user_week.parquet": "9cff1de336e1b808602fe0cd430e3d11bc663de0ac5f62891b6987eb5d0afe9f",
+    "data\\processed\\experiment_users.parquet": "6f73e3bad112943bac7d890adbba316a650b50140a05a88702d2bdb86ffa31ad",
     "data\\processed\\financial_ledger.parquet": "ad20b7955a8e296070ca4fba16d40ddb326cde3fd71071d792c55dcdaa2ed2f3",
     "data\\processed\\riders.parquet": "4528e6a8e6e57a65f18f80f59c062419f6980f2c8409b0ef7a504b46826bdea0",
     "data\\processed\\store_nights.parquet": "c495034eb0d213f153e5d6e2dd0f175076b8471ad3c3a8700e0b3c404e56389b",
@@ -26,12 +28,12 @@
     "outputs\\answers\\q12.csv": "af48ae89ab9a6e61dd3f6a6621efbf4cae0113d02be32e30b6f52195624c8425"
   },
   "elapsed_seconds": {
-    "run_pipeline.py": 15.682,
-    "run_analysis.py": 28.251
+    "run_pipeline.py": 13.947,
+    "run_analysis.py": 27.218
   },
   "memory_limit": "512MB",
   "threads": 1,
-  "processed_bytes": 16468029,
-  "temporary_bytes_at_end": 144110,
+  "processed_bytes": 20876374,
+  "temporary_bytes_at_end": 9206313,
   "peak_process_memory": "not measured"
 }
