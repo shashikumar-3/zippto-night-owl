@@ -137,7 +137,12 @@ def execute(intent, question, context=None):
         comparison_rows=filtered(load('cube.csv'),cities,'All',weeks,group)
         bands={b:kpis([r for r in comparison_rows if r['hour_band']==b],scenario,[]) for b in ('night','day')}
         pieces=[f"{labels[m]} — night {ask.fmt_metric(m,bands['night'][m])}, day {ask.fmt_metric(m,bands['day'][m])}" for m in metrics]
-        return ask.result('; '.join(pieces)+'.',[{'hour_band':b,**{m:bands[b][m] for m in metrics}} for b in ('night','day')],'dashboard/data/cube.csv; dashboard/logic.py',f'Weeks {weeks}; {group}; cleaned delivered orders','INR, orders or rates as labeled',scenario if any(m.startswith('contribution') for m in metrics) else None,'Each ratio uses the numerator and denominator within its own day/night band.')
+        if 'contribution' in metrics or 'contribution_per_order' in metrics:
+            night=bands['night'];day=bands['day']
+            night_state='losing money' if night['contribution']<0 else 'making money'
+            day_state='losing money' if day['contribution']<0 else 'making money'
+            pieces=[f"Night orders are {night_state}: {ask.inr(night['contribution'])} total, {ask.inr(night['contribution_per_order'])} per order; day orders are {day_state}: {ask.inr(day['contribution'])} total, {ask.inr(day['contribution_per_order'])} per order"]
+        return ask.result('; '.join(pieces)+'.',[{'hour_band':b,**{m:bands[b][m] for m in metrics},'contribution':bands[b]['contribution'],'contribution_per_order':bands[b]['contribution_per_order'],'orders':bands[b]['orders']} for b in ('night','day')],'dashboard/data/cube.csv; dashboard/logic.py',f'Weeks {weeks}; {group}; cleaned delivered orders','INR, orders or rates as labeled',scenario if any(m.startswith('contribution') for m in metrics) else None,'Each ratio uses the numerator and denominator within its own day/night band.')
     if kind=='comparison' and 'scenario_a_vs_b' in intent.comparisons:
         measures=[m for m in metrics if m.startswith('contribution')]
         if not measures:return _unsupported('Scenario A/B comparison applies to contribution metrics; specify contribution or contribution per order.','clarification')
@@ -156,7 +161,7 @@ def execute(intent, question, context=None):
         values=[]
         for r in grouped(rows,'city',scenario):
             stat=kpis([x for x in rows if x['city']==r['segment']],scenario,[])
-            values.append({'city':r['segment'],'value':stat[measure],
+            values.append({'city':r['segment'],'metric':measure,'value':stat[measure],
                            'total_contribution':stat['contribution'],
                            'contribution_per_order':stat['contribution_per_order']})
         descending=intent.ranking_direction=='descending'

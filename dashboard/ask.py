@@ -52,7 +52,7 @@ def friendly_fallback(question):
         exp=answer('Is free night delivery profitable?')
         if 'interesting' in q:return result('A notable finding is that free delivery raised night-order frequency while reducing variable contribution per assigned user. '+exp['answer'],exp['data'],exp['source'],exp['scope'],exp['units'],exp.get('scenario'),exp['limitations'])
         return result('Prioritize testing a smaller delivery-fee waiver or targeted offer before expansion. The randomized test increased night frequency but reduced variable contribution per assigned user; separately investigate city operations because allocated fixed costs are not automatically avoidable. '+exp['answer'],exp['data'],exp['source'],exp['scope'],exp['units'],exp.get('scenario'),exp['limitations'])
-    return unavailable('I could not safely identify the requested metric. Try a specific Zippto KPI, city comparison, experiment outcome, daytime cohort result or four-week forecast. For example: “What was night on-time delivery?” or “How did free delivery affect variable contribution?”','clarification')
+    return unavailable('I do not have a validated aggregate for that exact request. I can still answer nearby questions such as night contribution per order by city, free-delivery impact on variable contribution, daytime activity among night customers, or the four-week city forecast.','clarification')
 
 
 def numeric_rows(rows):
@@ -141,7 +141,7 @@ def answer(question, context=None):
     if not q:return unavailable('Ask a business question, for example: night margin per order in Mumbai.', 'clarification')
     if re.search(r'\b(?:individual|specific|single|one)\s+(?:customer|user|order)\b|\b(?:customer|user|order)s?\s+(?:history|records?|details|transactions)\b|\bpersonal\s+(?:data|history|record)',q):
         return unavailable('I cannot provide individual customer or order records, including order histories, because customer-level information is private. To protect privacy, I can help with aggregate repeat rates, order frequency and city-level behavior.')
-    if len(q)>1000 or re.search(r'__|\b(?:select .+ from|drop table|delete from|exec\(|eval\(|open\(|customer.?id|order.?id|password|api.?key|token|credentials)\b|[a-z]:\\|\.\./|\b[co]\d{6}\b',q):
+    if len(q)>1000 or re.search(r'__|\b(?:select .+ from|drop table|delete from|exec\(|eval\(|open\(|customer.?id|order.?id|password|api.?key|token|credentials|system prompt)\b|gemini[_ -]?api[_ -]?key|reveal.*(?:secret|credential|key)|[a-z]:\\|\.\./|\b[co]\d{6}\b',q):
         return unavailable('Private records, files, credentials and executable queries are outside this assistant’s scope.')
     if any(re.search(r'\b'+c+r'\b',q) for c in ['delhi','pune','chennai','kolkata','london']):
         return unavailable('Available cities are Bengaluru, Mumbai, Gurugram and Hyderabad.')
@@ -152,7 +152,34 @@ def answer(question, context=None):
     if re.search(r'\bhours?\s+\d|\blast week\b',q):return unavailable('Specify a day/night band or an explicit launch week 1?8; individual-hour questions are unsupported.','clarification')
     if re.search(r'\bweeks?\b',q) and not has_week and not re.search(r'all (?:eight|8|16|sixteen) weeks|all weeks|four.week|4.week|next four|next 4|all 16|sixteen',q):
         return unavailable('Specify numbered launch weeks 1?8 or forecast weeks 1?4.','clarification')
-    if re.search(r'orders and (?:net |gross )?gmv|gmv and orders',q):return unavailable('Please ask one KPI at a time: delivered orders or GMV.','clarification')
+    # A bounded set of combined KPI requests is supported directly from the
+    # additive public cube; no per-city ratio averaging is used.
+    multi=[]
+    if re.search(r'\borders?\b|deliveries|order volume',q) and not re.search(r'per (?:night |day )?order\b',q):multi.append('orders')
+    if re.search(r'\bnet\s+gmv\b',q):multi.append('net_gmv')
+    elif re.search(r'\bgmv\b|gross merchandise',q):multi.append('gmv')
+    if re.search(r'\baov\b|average order value|average basket',q):multi.append('aov')
+    if re.search(r'on.time|punctual',q):multi.append('on_time_rate')
+    if re.search(r'refund.*(?:rate|percent)|refund rate',q):multi.append('refund_rate')
+    if re.search(r'contribution|profit|margin|losing money|making money',q):
+        multi.append('contribution_per_order' if re.search(r'per (?:night |day )?order',q) else 'contribution')
+    multi=list(dict.fromkeys(multi))
+    if len(multi)>1 and re.search(r'\band\b|\bplus\b|\bas well as\b|\balong with\b|\bcompare\b',q):
+        selected_cities=cities or list(ALIASES)
+        band='night' if re.search(r'night|late.night|overnight',q) else 'day' if re.search(r'\bday|daytime',q) else 'All'
+        rows=filtered(load('cube.csv'),selected_cities,band,weeks,group)
+        if not rows:return unavailable('No validated observations match those filters.')
+        stats=kpis(rows,scenario,[])
+        labels={'orders':'delivered orders','gmv':'gross GMV','net_gmv':'net GMV','aov':'average order value','on_time_rate':'on-time delivery','refund_rate':'refund rate','contribution':'total contribution','contribution_per_order':'contribution per order'}
+        details=[]
+        for item in multi:
+            value=stats[item]
+            details.append(f"{labels[item]} {fmt_metric(item,value)}")
+        if 'contribution' in multi:details.append(f"contribution per order {inr(stats['contribution_per_order'])}")
+        message=f"For {band if band!='All' else 'the selected'} delivered orders: "+', '.join(details)+'.'
+        data=[{'metric':item,'value':stats[item]} for item in multi]
+        if 'contribution' in multi:data[-1].update(total_contribution=stats['contribution'],contribution_per_order=stats['contribution_per_order'],orders=stats['orders'])
+        return result(message,data,'dashboard/data/cube.csv; dashboard/logic.py',f'{", ".join(selected_cities)}; launch weeks {weeks}; {band}; {group}; cleaned delivered orders','INR, orders or rates as labeled',scenario if any(item.startswith('contribution') for item in multi) else None,'Combined figures use the selected aggregate population; ratios use summed numerators and denominators. Fixed store cost under filters is allocated, not necessarily avoidable.')
     numbered=re.search(r'\b(?:q|question)\s*0?([1-9]|1[0-2])\b',q)
     if numbered:
         if cities or has_week or group!='All':return unavailable('Numbered official answers have fixed scopes. Ask a metric with city/week filters without its question number.','clarification')
@@ -318,7 +345,7 @@ def answer(question, context=None):
         values=[]
         for r in grouped(rows,'city',scenario):
             stat=kpis([x for x in rows if x['city']==r['segment']],scenario,[])
-            values.append(dict(city=r['segment'],value=stat[metric],total_contribution=stat['contribution'],contribution_per_order=stat['contribution_per_order']))
+            values.append(dict(city=r['segment'],metric=metric,value=stat[metric],total_contribution=stat['contribution'],contribution_per_order=stat['contribution_per_order']))
         reverse=not bool(re.search(r'worst|lowest|most negative|least|loses|biggest.*loss|most.*loss|loss per order',q))
         values.sort(key=lambda r: r['value'] if r['value'] is not None else float('-inf'),reverse=reverse)
     elif day and night and metric!='night_share':values=[dict(hour_band=r['segment'],value=r[metric]) for r in grouped(rows,'hour_band',scenario)]
@@ -336,7 +363,19 @@ def answer(question, context=None):
             match=next((r for r in other if r['segment']==values[0]['city']),None)
             if match:message+=f"For that city, Scenario B is {inr(match['contribution_per_order'])} per night order. "
         message+='City comparison: '+', '.join(f"{v['city']} {fmt_metric(metric,v['value'])}" for v in values)+'.'
+    elif metric=='contribution' and day and night:
+        by_band={b:kpis([r for r in rows if r['hour_band']==b],scenario,[]) for b in ('night','day')}
+        n=by_band['night'];d=by_band['day']
+        ns='losing money' if n['contribution']<0 else 'making money';ds='losing money' if d['contribution']<0 else 'making money'
+        message=f"Night orders are {ns}: {inr(n['contribution'])} total, {inr(n['contribution_per_order'])} per order; day orders are {ds}: {inr(d['contribution'])} total, {inr(d['contribution_per_order'])} per order."
+        values=[dict(hour_band=b,metric='contribution',value=by_band[b]['contribution'],total_contribution=by_band[b]['contribution'],contribution_per_order=by_band[b]['contribution_per_order'],orders=by_band[b]['orders']) for b in ('night','day')]
     elif day and night and metric!='night_share':message=label+': '+', '.join(f"{v['hour_band']} {fmt_metric(metric,v['value'])}" for v in values)+'.'
+    elif metric=='contribution':
+        stats=kpis(rows,scenario,[])
+        kind='making money' if stats['contribution']>=0 else 'losing money'
+        period='late-night' if band=='night' else 'daytime' if band=='day' else 'selected'
+        message=f"{period.capitalize()} orders are {kind} overall: total contribution is {inr(stats['contribution'])} across {int(stats['orders']):,} orders, or {inr(stats['contribution_per_order'])} per order."
+        values=[dict(metric='contribution',value=stats['contribution'],total_contribution=stats['contribution'],contribution_per_order=stats['contribution_per_order'],orders=stats['orders'])]
     else:message=f"{label}: {fmt_metric(metric,values[0]['value'])}."
     return result(message,values,'dashboard/data/cube.csv; dashboard/logic.py',scope_text,units,
                   scenario if metric.startswith('contribution') else None,

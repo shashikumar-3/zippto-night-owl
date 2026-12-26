@@ -1,7 +1,7 @@
 from types import SimpleNamespace
 import json
 import pytest
-from dashboard.gemini_client import Intent, _validate, extract_intent
+from dashboard.gemini_client import Intent, _validate, extract_intent, phrase_explanation
 from dashboard.intent_engine import execute
 
 
@@ -48,6 +48,15 @@ def test_direct_engine_ranking_and_total_loss_are_distinct():
     total_intent=_validate({**BASE,'metric':'contribution','hour_band':'night','ranking_direction':'ascending'})
     total=execute(total_intent,'Which city has the largest total night loss?')
     assert total['data'][0]['city']=='Gurugram'
+
+def test_engine_day_night_profit_comparison_explains_both_margin_scales():
+    intent=_validate({**BASE,'metric':'contribution','analytical_intent':'comparison','hour_band':'all',
+                      'ranking_direction':'none','metrics':['contribution'],'comparisons':['day_vs_night']})
+    response=execute(intent,'Compare night and day contribution')
+    assert response['status']=='answer'
+    assert 'Night orders are losing money' in response['answer']
+    assert 'day orders are making money' in response['answer']
+    assert all('contribution_per_order' in row and 'contribution' in row for row in response['data'])
 
 def test_direct_experiment_economics_and_scenario_b():
     a=_validate({**BASE,'metric':'experiment_variable_contribution','analytical_intent':'experiment','hour_band':'night'})
@@ -127,8 +136,33 @@ def test_streamlit_gemini_path_and_scenario_b_follow_up_with_mock(monkeypatch):
     monkeypatch.setattr(app,'extract_intent',lambda question,context=None:base)
     first=app.answer_question('Is free night delivery profitable?')
     assert first['status']=='answer' and '12.48' in first['answer']
-    assert first['_assistant_mode']=='Gemini intent + validated aggregate engine'
+    assert first['_assistant_mode']=='Gemini intent + deterministic wording'
     context={**first,'question':'Is free night delivery profitable?'}
     follow=app.answer_question('What about Scenario B?',context)
     assert follow['status']=='answer' and '12.73' in follow['answer']
     assert follow['scenario']=='B'
+
+def test_gemini_late_night_profit_path_forces_total_and_per_order_scope(monkeypatch):
+    import importlib
+    app=importlib.import_module('streamlit_app')
+    raw={**BASE,'metric':'contribution','analytical_intent':'lookup','hour_band':'unspecified','ranking_direction':'none','metrics':['contribution']}
+    base=_validate(raw)
+    monkeypatch.setattr(app,'extract_intent',lambda question,context=None:base)
+    response=app.answer_question('are late-night orders making or losing money')
+    assert response['status']=='answer'
+    assert response['answer'].startswith('These night operations are losing money')
+    assert '₹6,31,513.43' in response['answer'] and '₹21.52' in response['answer']
+    assert response['data'][0]['total_contribution']<0
+    assert response['data'][0]['contribution_per_order']==pytest.approx(-21.52,abs=.01)
+    assert 'Gemini intent' in response['_assistant_mode']
+
+def test_grounded_gemini_phrasing_is_bounded_and_falls_back_on_numbers():
+    verified={'answer':'Night orders lost INR 631,513.43 in total.','scope':'night; all eight weeks',
+              'source':'dashboard/data/cube.csv','limitations':'Fixed store cost is allocated.'}
+    client=FakeClient([{'explanation':'Because full store-night operating costs are included, higher order volume alone does not establish sustainable economics.'}])
+    phrase=phrase_explanation('Are night orders profitable?',verified,client=client)
+    assert phrase and not any(character.isdigit() for character in phrase) and client.calls==1
+    bad=FakeClient([{'explanation':'Loss is 631,513 rupees.'}])
+    assert phrase_explanation('Are night orders profitable?',verified,client=bad) is None
+    failed=FakeClient([TimeoutError('provider timeout')])
+    assert phrase_explanation('Are night orders profitable?',verified,client=failed) is None

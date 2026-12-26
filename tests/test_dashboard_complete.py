@@ -109,6 +109,11 @@ def test_business_facing_chat_evidence_table():
  assert rows and 'City' in rows[0] and 'Contribution / order' in rows[0]
  assert 'Total contribution' in rows[0]
  assert not any('_' in label for label in rows[0])
+ from dashboard.ask import answer
+ orders=readable_evidence(answer('How many night orders?')['data'])
+ assert orders[0]['Result']=='29,343'
+ on_time=readable_evidence(answer('What was the night on-time rate?')['data'])
+ assert '80.31%' in str(on_time)
  scenario_b=answer('Which city loses the most money per night order under Scenario B?')
  assert scenario_b['data'][0]['city']=='Hyderabad'
  assert scenario_b['data'][0]['value']==pytest.approx(-54.67,abs=.01)

@@ -5,7 +5,7 @@ import re
 import streamlit as st
 import plotly.graph_objects as go
 from dashboard.logic import load,filtered,kpis,exact_repeat,grouped
-from dashboard.gemini_client import extract_intent
+from dashboard.gemini_client import extract_intent,phrase_explanation
 from dashboard.intent_engine import execute as execute_intent
 
 def answer_question(question, context=None):
@@ -32,12 +32,36 @@ def answer_question(question, context=None):
   follow=re.fullmatch(r'\s*(?:and|what about|how about)\s+scenario\s+([ab])\s*\??\s*',str(question),re.I)
   if follow and re.search(r'free|delivery|experiment|contribution|margin|profit',previous_question,re.I):
    intent=intent.model_copy(update={'metric':'experiment_variable_contribution' if re.search(r'free|delivery|experiment',previous_question,re.I) else intent.metric,'analytical_intent':'experiment' if re.search(r'free|delivery|experiment',previous_question,re.I) else intent.analytical_intent,'scenario':follow.group(1).upper(),'experiment_group':'both'})
+  # Normalize a late-night profitability request so both margin scales are
+  # calculated from the same selected orders, even if the model emitted only
+  # the total-contribution metric.
+  if re.search(r'late[ -]?night|night',str(question),re.I) and re.search(r'profit|money|making|losing|contribution|margin',str(question),re.I) and intent.metric in ('contribution','contribution_per_order'):
+   metrics=list(dict.fromkeys([*intent.metrics,'contribution','contribution_per_order']))
+   intent=intent.model_copy(update={'hour_band':'night','metrics':metrics})
   response=execute_intent(intent,question,context)
-  response['_assistant_mode']='Gemini intent + validated aggregate engine'
+  explanation=phrase_explanation(question,response) if response.get('status')=='answer' else None
+  response['explanation']=explanation or deterministic_explanation(response)
+  response['_assistant_mode']='Gemini intent + grounded explanation' if explanation else 'Gemini intent + deterministic wording'
   return response
  response=target(question,context)
+ response['explanation']=deterministic_explanation(response)
  response['_assistant_mode']='Deterministic fallback' if calls<40 else 'Deterministic fallback (session usage limit)'
  return response
+
+def deterministic_explanation(response):
+ """A short, topic-aware interpretation when AI phrasing is unavailable."""
+ text=str(response.get('source','')).lower()+' '+str(response.get('scope','')).lower()
+ if 'exp_' in text or 'experiment' in text or 'assigned-user' in text:
+  return 'This comparison follows original assignment and keeps zero-order users in the denominator; shared store costs are not treated as caused by the offer.'
+ if 'forecast' in text:
+  return 'This is a forecast estimate rather than an observed outcome, and its range reflects the limited post-launch history.'
+ if 'daytime' in text or 'cohort' in text:
+  return 'This describes the selected customer cohort; it does not by itself show that night ordering caused daytime behavior.'
+ if 'contribution' in str(response.get('answer','')).lower() or response.get('scenario'):
+  return 'Contribution includes the stated accounting scenario; costs allocated to a filtered segment are not necessarily avoidable.'
+ if response.get('status')=='answer':
+  return 'The figures are calculated from the validated aggregate data for the scope shown below.'
+ return ''
 st.set_page_config(page_title='Zippto Night Operations',layout='wide')
 st.markdown('<style>.stApp{background:#071426;color:#edf4ff}.block-container{max-width:1500px;padding-left:clamp(1rem,3vw,3rem);padding-right:clamp(1rem,3vw,3rem)}h1,h2,h3{color:#edf4ff}[data-testid="stMetric"]{background:#10233b;border:1px solid #1a3551;border-radius:10px;padding:14px;min-height:106px}[data-testid="stMetricLabel"]{white-space:normal;font-size:.9rem}[data-testid="stMetricValue"]{font-size:clamp(1rem,1.35vw,1.45rem);line-height:1.25;white-space:normal;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}@media(max-width:700px){[data-testid="stMetric"]{min-height:88px;padding:10px}[data-testid="stMetricValue"]{font-size:1rem}}</style>',unsafe_allow_html=True)
 st.caption('ZIP P TO / OPERATIONS INTELLIGENCE');st.title('Night Operations Command Center')
@@ -50,12 +74,14 @@ def money(v):
 
 def readable_evidence(rows):
  """Convert allowlisted aggregate fields into a compact business-facing table."""
- labels={'city':'City','value':'Requested result','metric':'Measure','hour_band':'Hour band','repeat':'Repeat customers','customers':'Night customers','rate':'Repeat rate','forecast':'Forecast orders','lower80':'80% lower bound','upper80':'80% upper bound','model':'Forecast model','control':'Control','treatment':'Free delivery','difference':'Difference','ci_low':'95% CI lower','ci_high':'95% CI upper','p_value':'p-value','n_control':'Control users','n_treatment':'Treatment users','orders':'Orders','contribution_per_order':'Contribution / order','total_contribution':'Total contribution','scenario':'Scenario','experiment_group':'Assignment group','night_customers':'Night customers','repeat_customers':'Repeat customers','night_frequency':'Night orders / assigned user','lift_pct':'Frequency lift','gross_gmv':'Gross GMV','net_gmv':'Net GMV','on_time_rate':'On-time rate','refund_rate':'Refund rate','orders_per_assigned_user':'Orders / assigned user','daytime_active_users':'Daytime-active customers','assigned_users':'Night customers in cohort','daytime_orders':'Daytime orders','daytime_aov':'Daytime AOV','daytime_conversion':'Daytime conversion','repeat_day_customers':'Repeat daytime customers'}
+ labels={'city':'City','value':'Result','metric':'Measure','hour_band':'Hour band','repeat':'Repeat customers','customers':'Night customers','rate':'Repeat rate','forecast':'Forecast orders','lower80':'80% lower bound','upper80':'80% upper bound','model':'Forecast model','control':'Control','treatment':'Free delivery','difference':'Difference','ci_low':'95% CI lower','ci_high':'95% CI upper','p_value':'p-value','n_control':'Control users','n_treatment':'Treatment users','orders':'Orders','contribution_per_order':'Contribution / order','total_contribution':'Total contribution','scenario':'Scenario','experiment_group':'Assignment group','night_customers':'Night customers','repeat_customers':'Repeat customers','night_frequency':'Night orders / assigned user','lift_pct':'Frequency lift','gross_gmv':'Gross GMV','net_gmv':'Net GMV','on_time_rate':'On-time rate','refund_rate':'Refund rate','orders_per_assigned_user':'Orders / assigned user','daytime_active_users':'Daytime-active customers','assigned_users':'Assigned users','daytime_orders':'Daytime orders','daytime_aov':'Daytime AOV','daytime_conversion':'Daytime conversion','repeat_day_customers':'Repeat daytime customers','delivered_orders':'Delivered orders','city_rank':'City rank','net_gmv_inr':'Net GMV','night_orders':'Night orders','all_orders':'All delivered orders','night_share_pct':'Night order share','aov_inr':'AOV','on_time_orders':'On-time orders','eligible_orders':'Eligible orders','on_time_pct':'On-time rate','contribution_a_inr':'Contribution, Scenario A','contribution_b_inr':'Contribution, Scenario B','margin_per_order_a_inr':'Contribution/order, Scenario A','margin_per_order_b_inr':'Contribution/order, Scenario B','worst_rank_a':'Worst-city rank, Scenario A','worst_rank_b':'Worst-city rank, Scenario B','repeat_pct':'Night repeat rate','refunds_inr':'Refunded GMV','gmv_inr':'Gross GMV','refund_rate_pct':'Refund rate','duplicate_order_rows_removed':'Duplicate rows removed','raw_utc_timestamp_rows':'Raw UTC timestamp rows','orders_per_assigned_user':'Night orders / assigned user'}
+ metric_labels={'contribution':'Fully loaded contribution','contribution_per_order':'Contribution per order','gmv':'Gross GMV','net_gmv':'Net GMV','aov':'Average order value','orders':'Delivered orders','on_time_rate':'On-time delivery','refund_rate':'Refund rate','night_share':'Night order share','night_frequency':'Night order frequency','night_conversion':'Night conversion','variable_contribution_a':'Variable contribution, Scenario A','variable_contribution_b':'Variable contribution, Scenario B'}
  if not rows:return []
  keys=[]
- preferred=['city','metric','hour_band','scenario','value','forecast','lower80','upper80','model','repeat','customers','assigned_users','daytime_active_users','daytime_orders','daytime_aov','daytime_conversion','repeat_day_customers','rate','total_contribution','contribution_per_order','control','treatment','difference','ci_low','ci_high','p_value','orders','n_control','n_treatment']
+ preferred=['city','metric','hour_band','scenario','value','forecast','lower80','upper80','model','repeat','customers','assigned_users','daytime_active_users','daytime_orders','daytime_aov','daytime_conversion','repeat_day_customers','rate','total_contribution','contribution_per_order','control','treatment','difference','ci_low','ci_high','p_value','orders','n_control','n_treatment','delivered_orders','city_rank','net_gmv_inr','night_orders','all_orders','night_share_pct','aov_inr','on_time_orders','eligible_orders','on_time_pct','contribution_a_inr','contribution_b_inr','margin_per_order_a_inr','margin_per_order_b_inr','worst_rank_a','worst_rank_b','repeat_pct','refunds_inr','gmv_inr','refund_rate_pct','duplicate_order_rows_removed','raw_utc_timestamp_rows','orders_per_assigned_user']
  present={key for row in rows for key in row}
  keys=[key for key in preferred if key in present][:8]
+ if any(row.get('metric')=='contribution' and 'total_contribution' in row for row in rows):keys=[key for key in keys if key!='value']
  if not keys:keys=list(rows[0])[:6]
  # Limit dense statistical rows while keeping estimates and uncertainty.
  out=[]
@@ -67,11 +93,14 @@ def readable_evidence(rows):
    if value is None:item[labels.get(key,key.replace('_',' ').title())]='Unavailable';continue
    try:number=float(value)
    except (TypeError,ValueError):number=None
-   if number is None:shown=str(value)
+   if number is None:shown=metric_labels.get(str(value),str(value)) if key=='metric' else str(value)
    elif key=='p_value':shown=f'{number:.3g}'
-   elif key in ('rate','on_time_rate','refund_rate','lift_pct') or 'conversion' in key:shown=f'{number*100:.2f}%' if key!='lift_pct' else f'{number:.2f}%'
+   elif key in ('rate','on_time_rate','refund_rate','lift_pct','night_share_pct','on_time_pct','repeat_pct','refund_rate_pct') or 'conversion' in key:shown=f'{number*100:.2f}%' if key in ('rate','on_time_rate','refund_rate') or 'conversion' in key else f'{number:.2f}%'
+   elif key=='value' and metric in ('gmv','net_gmv','aov','contribution','contribution_per_order','variable_contribution_a','variable_contribution_b'):shown=money(number)
+   elif key=='value' and metric in ('orders','night_orders','overall_orders'):shown=f'{number:,.0f}'
+   elif key=='value' and metric in ('on_time_rate','refund_rate','night_share'):shown=f'{number:.2%}'
    elif any(term in key for term in ('gmv','contribution','aov','refund','cost','fee','revenue','inr')) or (key in ('control','treatment','difference','ci_low','ci_high') and any(term in metric for term in ('contribution','gmv','aov'))):shown=money(number)
-   elif key in ('orders','repeat','customers','night_customers','repeat_customers','assigned_users','daytime_active_users','daytime_orders','repeat_day_customers','n_control','n_treatment'):shown=f'{number:,.0f}'
+   elif key in ('orders','repeat','customers','night_customers','repeat_customers','assigned_users','daytime_active_users','daytime_orders','repeat_day_customers','n_control','n_treatment','delivered_orders','city_rank','night_orders','all_orders','on_time_orders','eligible_orders','worst_rank_a','worst_rank_b','duplicate_order_rows_removed','raw_utc_timestamp_rows'):shown=f'{number:,.0f}'
    elif key in ('control','treatment','difference','ci_low','ci_high') and ('frequency' in metric or 'orders' in metric):shown=f'{number:.4f}'
    else:shown=f'{number:,.3f}'
    item[labels.get(key,key.replace('_',' ').title())]=shown
@@ -240,6 +269,8 @@ elif page=='Ask the Data':
    if evidence:
     st.markdown('**Validated results**')
     st.dataframe(evidence,hide_index=True,width='stretch')
+   if response['status']=='answer' and response.get('explanation'):
+    st.caption('Why it matters: '+response['explanation'])
    with st.expander('Scope, source and methodology'):
     st.markdown(f"**Scope:** {response['scope']}  \n**Source:** {response['source']}"+(f"  \n**Accounting scenario:** {response['scenario']}" if response.get('scenario') else ''))
     if response.get('limitations'):st.caption(response['limitations'])
