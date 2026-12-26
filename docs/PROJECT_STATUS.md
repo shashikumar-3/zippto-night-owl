@@ -25,8 +25,8 @@ Exact official answer details are in [reports/12_BUSINESS_ANSWERS.md](../reports
 
 ## Current release and audit evidence
 
-- Local HEAD at audit start: `fe6125c172caf4ff1698b4e77c0052bb8c7c2be0`; `origin/main` matched it. The audit correction commit is reported in the final audit report.
-- The isolated public-file simulation is not itself a GitHub fresh clone. Prior fresh-clone evidence is recorded in `docs/PHASE7_PROGRESS.md`; the current dashboard code was not changed by this audit except the smoke script’s import guard.
+- Local HEAD at audit start: `fe6125c172caf4ff1698b4e77c0052bb8c7c2be0`; `origin/main` matched it. Audit corrections were pushed; the final documentation commit SHA is reported in the audit response.
+- A shallow clone of the pushed audit commit was verified without `.env`, raw data or processed Parquet. AppTest rendered all seven sections and passed night-profitability, experiment and Scenario B follow-up submissions; Streamlit health returned `ok`. The clone used the already installed Python environment, not a fresh dependency installation.
 - Exact repeat calculations use the validated 45 city-union and experiment-arm combinations. Partial week/hour combinations remain unavailable.
 - No Phase 8 work is authorized or started.
 

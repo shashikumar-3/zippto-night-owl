@@ -98,7 +98,7 @@ The app has seven sections: Executive Overview, Profitability Lab, Experiment La
 
 Ask the Data routes validated intents to public aggregates and deterministic calculations; Gemini can classify and phrase only, not supply numeric results or execute SQL/Python. Regression coverage includes official questions, paraphrases, scenario follow-up, ranking distinctions, privacy refusal, injection and mocked provider failure. A live Gemini structured intent request was tested with the locally configured key and returned `contribution_per_order`, night/city ranking, ascending. The key was never printed. `.env` is ignored and untracked; Streamlit secrets are ignored. The public aggregate check found no customer/order ID columns or records. Operational numeric cells are above the documented minimum-count protections; overlap/subtraction risks are reduced by the supported aggregate design but public aggregate publication always carries residual disclosure risk.
 
-Local tests and a public-file simulation do not prove the live Cloud app has the latest code. The browser-access tool could not reach the listed Cloud URL; no screenshot or mobile review was performed in this audit.
+After the audit commit was pushed, an actual shallow clone of the public repository at that SHA was created under `.tmp/`. It had no `.env`, raw data or processed Parquet; AppTest rendered all seven sections and accepted a night-profitability submission, a free-delivery economics question and its Scenario B contextual follow-up. Starting Streamlit from the clone returned health `ok`. The temporary clone used the already-installed local Python environment; a separate fresh dependency installation was not performed. Local clone validation does not prove the live Cloud deployment is current. The browser-access tool could not reach the listed Cloud URL; no screenshot or mobile review was performed.
 
 ## Defect corrections during this audit
 
@@ -120,3 +120,4 @@ Details are recorded in `docs/AI_JUDGMENT_LOG.md`. No files were deleted. Curren
 - `python -m pip check` — no broken requirements.
 - `git diff --check` — no whitespace errors; Git emitted only existing LF-to-CRLF working-copy notices.
 - Live Gemini intent extraction — PASS; no credential printed.
+- Shallow `git clone` of the public `main` at the pushed audit SHA — SHA matched; no private files; seven sections and three chatbot submissions (including Scenario B follow-up) passed; health `ok`.
