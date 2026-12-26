@@ -46,7 +46,7 @@ def test_four_sections_filters_and_reset():
  next(r for r in app.radio if r.label=='Section').set_value('Profitability Lab').run()
  app.radio(key='profit_scenario').set_value('B').run();assert not app.exception
  next(r for r in app.radio if r.label=='Section').set_value('Operational Diagnostics').run()
- app.radio(key='ops_scenario').set_value('B').run();assert not app.exception
+ assert not any(r.key=='ops_scenario' for r in app.radio) and not app.exception
  app.multiselect[0].set_value(['Mumbai','Hyderabad']).run();assert not app.exception
  app.multiselect[1].set_value([1,3]).run();assert not app.exception
  app.multiselect[0].set_value([]).run();assert not app.exception
@@ -62,7 +62,7 @@ def test_experiment_separate_filter_contract():
  app=AppTest.from_file(str(ROOT/'streamlit_app.py'),default_timeout=30).run()
  next(r for r in app.radio if r.label=='Section').set_value('Experiment Lab').run()
  app.selectbox(key='exp_scope').set_value('Mumbai').run()
- app.radio(key='exp_scenario').set_value('B').run()
+ assert not any(r.key=='exp_scenario' for r in app.radio)
  app.selectbox(key='exp_week').set_value(8).run()
  app.selectbox(key='group').set_value('free_delivery').run()
  assert not app.exception
@@ -88,15 +88,18 @@ def test_scenario_controls_are_local_and_update_financial_outputs():
  from streamlit.testing.v1 import AppTest
  app=AppTest.from_file(str(ROOT/'streamlit_app.py'),default_timeout=30).run()
  assert not app.exception
- assert not any(r.key=='scenario' for r in app.radio)
- # Executive and profitability controls recalculate full and per-order margin.
- app.radio(key='exec_scenario').set_value('B').run();assert not app.exception
- assert app.radio(key='exec_scenario').value=='B'
+ assert not any(r.key in ('scenario','exec_scenario') for r in app.radio)
  next(r for r in app.radio if r.label=='Section').set_value('Profitability Lab').run()
  app.radio(key='profit_scenario').set_value('B').run();assert not app.exception
  assert any(m.label=='Variable contribution' for m in app.metric)
+ next(r for r in app.radio if r.label=='Section').set_value('Operational Diagnostics').run()
+ assert not any(r.key=='ops_scenario' for r in app.radio) and not app.exception
  next(r for r in app.radio if r.label=='Section').set_value('Experiment Lab').run()
- app.radio(key='exp_scenario').set_value('B').run();assert not app.exception
+ assert not any(r.key=='exp_scenario' for r in app.radio) and not app.exception
+ assert any('variable_contribution_a' in str(frame.value) and 'variable_contribution_b' in str(frame.value) for frame in app.dataframe)
+ next(r for r in app.radio if r.label=='Section').set_value('Demand Forecast').run()
+ assert app.radio(key='forecast_scenario').value=='A'
+ app.radio(key='forecast_scenario').set_value('B').run();assert not app.exception
 
 def test_business_facing_chat_evidence_table():
  from dashboard.ask import answer
