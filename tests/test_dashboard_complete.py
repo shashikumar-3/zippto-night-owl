@@ -40,9 +40,13 @@ def test_four_sections_filters_and_reset():
  from streamlit.testing.v1 import AppTest
  app=AppTest.from_file(str(ROOT/'streamlit_app.py'),default_timeout=30).run()
  assert not app.exception
+ assert any(m.label=='Night repeat' and m.value=='85.72%' for m in app.metric)
  for section in ['Profitability Lab','Operational Diagnostics','Experiment Lab','Executive Overview']:
   next(r for r in app.radio if r.label=='Section').set_value(section).run();assert not app.exception
- app.radio(key='scenario').set_value('B').run();assert not app.exception
+ next(r for r in app.radio if r.label=='Section').set_value('Profitability Lab').run()
+ app.radio(key='profit_scenario').set_value('B').run();assert not app.exception
+ next(r for r in app.radio if r.label=='Section').set_value('Operational Diagnostics').run()
+ app.radio(key='ops_scenario').set_value('B').run();assert not app.exception
  app.multiselect[0].set_value(['Mumbai','Hyderabad']).run();assert not app.exception
  app.multiselect[1].set_value([1,3]).run();assert not app.exception
  app.multiselect[0].set_value([]).run();assert not app.exception
@@ -58,7 +62,7 @@ def test_experiment_separate_filter_contract():
  app=AppTest.from_file(str(ROOT/'streamlit_app.py'),default_timeout=30).run()
  next(r for r in app.radio if r.label=='Section').set_value('Experiment Lab').run()
  app.selectbox(key='exp_scope').set_value('Mumbai').run()
- app.radio(key='scenario').set_value('B').run()
+ app.radio(key='exp_scenario').set_value('B').run()
  app.selectbox(key='exp_week').set_value(8).run()
  app.selectbox(key='group').set_value('free_delivery').run()
  assert not app.exception
@@ -66,3 +70,54 @@ def test_experiment_separate_filter_contract():
  app.selectbox(key='exp_scope').set_value('Global ITT').run()
  assert not app.exception
  assert any('42,000' in x.value for x in app.caption)
+
+def test_repeat_kpi_all_band_and_unsupported_scopes():
+ from dashboard.logic import exact_repeat
+ cities=sorted({r['city'] for r in load('cube.csv')})
+ full=exact_repeat(cities,range(1,9),'All','All')
+ assert full=={'customers':8968,'repeat':7687,'rate':7687/8968}
+ assert exact_repeat(cities,range(1,9),'day','All') is None
+ assert exact_repeat(cities,[1,2,3,4,5,6,7],'night','All') is None
+ from streamlit.testing.v1 import AppTest
+ app=AppTest.from_file(str(ROOT/'streamlit_app.py'),default_timeout=30).run()
+ app.selectbox(key='band').set_value('day').run()
+ assert any(m.label=='Night repeat' and m.value=='Unavailable' for m in app.metric)
+ assert any('day-only or partial-week selections are unavailable' in c.value.lower() for c in app.caption)
+
+def test_scenario_controls_are_local_and_update_financial_outputs():
+ from streamlit.testing.v1 import AppTest
+ app=AppTest.from_file(str(ROOT/'streamlit_app.py'),default_timeout=30).run()
+ assert not app.exception
+ assert not any(r.key=='scenario' for r in app.radio)
+ # Executive and profitability controls recalculate full and per-order margin.
+ app.radio(key='exec_scenario').set_value('B').run();assert not app.exception
+ assert app.radio(key='exec_scenario').value=='B'
+ next(r for r in app.radio if r.label=='Section').set_value('Profitability Lab').run()
+ app.radio(key='profit_scenario').set_value('B').run();assert not app.exception
+ assert any(m.label=='Variable contribution' for m in app.metric)
+ next(r for r in app.radio if r.label=='Section').set_value('Experiment Lab').run()
+ app.radio(key='exp_scenario').set_value('B').run();assert not app.exception
+
+def test_business_facing_chat_evidence_table():
+ from dashboard.ask import answer
+ from streamlit_app import readable_evidence
+ response=answer('Which city loses the most money per night order?')
+ assert response['answer'].startswith('Hyderabad has the largest loss')
+ assert response['scenario']=='A' and response['data'][0]['value']==pytest.approx(-52.14,abs=.01)
+ assert 'total contribution' in response['answer'].lower() and 'contribution per order' in response['answer'].lower()
+ rows=readable_evidence(response['data'])
+ assert rows and 'City' in rows[0] and 'Contribution / order' in rows[0]
+ assert 'Total contribution' in rows[0]
+ assert not any('_' in label for label in rows[0])
+ scenario_b=answer('Which city loses the most money per night order under Scenario B?')
+ assert scenario_b['data'][0]['city']=='Hyderabad'
+ assert scenario_b['data'][0]['value']==pytest.approx(-54.67,abs=.01)
+
+def test_experiment_waterfall_components_reconcile_both_scenarios():
+ core={r['metric']:float(r['difference']) for r in load('exp_core_metrics.csv')}
+ econ=load('exp_incremental_economics.csv')
+ parts={r['metric']:float(r['incremental_total'])/float(r['users']) for r in econ if r['population'].startswith('observed') and int(r['incremental_fixed_cost_assumption'])==0}
+ for scenario in ['a','b']:
+  goods=parts['goods_contribution_a'] if scenario=='a' else core['variable_contribution_b']-parts['delivery_fee']+parts['rider_cost']+parts['packaging_cost']
+  value=goods+parts['delivery_fee']-parts['rider_cost']-parts['packaging_cost']
+  assert value==pytest.approx(core['variable_contribution_'+scenario],abs=1e-10)

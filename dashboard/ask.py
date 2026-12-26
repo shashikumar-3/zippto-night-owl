@@ -298,7 +298,7 @@ def answer(question, context=None):
             'on_time_rate' if re.search(r'on.time|punctual|within.*promis',q) else 'refund_rate' if re.search(r'refund.*(?:rate|percent|share)|(?:rate|percent).*refund',q) else
             'net_gmv' if re.search(r'net.*gmv|gmv.*minus.*refund',q) else
             'aov' if re.search(r'\baov\b|average.*(?:order|basket)|basket.*value',q) else
-            'contribution' if re.search(r'total.*(?:margin|contribution|profit|loss|earnings)|biggest loss(?!.*per order)',q) else 'contribution_per_order' if re.search(r'margin|contribution per|profit per|loss per order|loses? (?:the )?most money per order|least profitable|worst|most negative',q) else
+            'contribution' if re.search(r'total.*(?:margin|contribution|profit|loss|earnings)|biggest loss(?!.*per (?:night )?order)',q) else 'contribution_per_order' if re.search(r'margin|contribution per|profit per|loss per (?:night )?order|loses? (?:the )?most money per (?:night )?order|least profitable|worst|most negative',q) else
             'contribution' if re.search(r'contribution|profit|loss|losing money|earnings',q) else
             'refunds' if 'refund' in q else 'gmv' if re.search(r'\bgmv\b|gross merchandise',q) else 'orders' if re.search(r'orders|deliveries|order volume',q) else None)
     if metric is None:return friendly_fallback(question)
@@ -315,7 +315,10 @@ def answer(question, context=None):
     rows=filtered(load('cube.csv'),selected,band,weeks,group)
     ranking=bool(re.search(r'rank|compare.*cit|by city|which city|worst|best|highest|lowest|most negative|most profitable',q)) or ('compare' in q and len(cities)>1) or bool(re.search(r'\bcit(?:y|ies)\b',q) and re.search(r'least profitable|biggest loss|loses|loss per order',q))
     if ranking:
-        values=[dict(city=r['segment'],value=r[metric]) for r in grouped(rows,'city',scenario)]
+        values=[]
+        for r in grouped(rows,'city',scenario):
+            stat=kpis([x for x in rows if x['city']==r['segment']],scenario,[])
+            values.append(dict(city=r['segment'],value=stat[metric],total_contribution=stat['contribution'],contribution_per_order=stat['contribution_per_order']))
         reverse=not bool(re.search(r'worst|lowest|most negative|least|loses|biggest.*loss|most.*loss|loss per order',q))
         values.sort(key=lambda r: r['value'] if r['value'] is not None else float('-inf'),reverse=reverse)
     elif day and night and metric!='night_share':values=[dict(hour_band=r['segment'],value=r[metric]) for r in grouped(rows,'hour_band',scenario)]
@@ -323,7 +326,10 @@ def answer(question, context=None):
     units='INR' if metric in ['gmv','net_gmv','aov','contribution','contribution_per_order','refunds'] else 'fraction' if metric in ['on_time_rate','refund_rate','night_share'] else 'orders'
     label={'gmv':'Gross GMV','net_gmv':'Net GMV','aov':'Average order value','contribution':'Total contribution','contribution_per_order':'Contribution per order','on_time_rate':'On-time delivery','refund_rate':'Refund rate','night_share':'Night order share','orders':'Delivered orders','refunds':'Refunded GMV'}[metric]
     if ranking and values:
-        message=f"{values[0]['city']} has the {'lowest' if not reverse else 'highest'} {label.lower()} at {fmt_metric(metric,values[0]['value'])}. "
+        if metric.startswith('contribution') and values[0]['value'] is not None and values[0]['value']<0:
+            message=f"{values[0]['city']} has the {'largest loss' if not reverse else 'smallest loss'} by {label.lower()}: {fmt_metric(metric,values[0]['value'])}. "
+            message+=f"Total contribution for this scope is {inr(values[0]['total_contribution'])}; contribution per order is {inr(values[0]['contribution_per_order'])}. "
+        else:message=f"{values[0]['city']} has the {'lowest' if not reverse else 'highest'} {label.lower()} at {fmt_metric(metric,values[0]['value'])}. "
         if default_night:message+='Night orders are the default scope for this city-loss question. '
         if default_night and metric=='contribution_per_order' and scenario=='A':
             other=grouped(rows,'city','B')

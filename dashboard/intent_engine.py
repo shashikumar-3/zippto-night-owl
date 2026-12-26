@@ -153,16 +153,39 @@ def execute(intent, question, context=None):
         return ask.result('; '.join(pieces)+'.',city_rows,'dashboard/data/cube.csv; dashboard/logic.py',f'Weeks {weeks}; {band}; {group}; cleaned delivered orders','INR, orders or rates as labeled',scenario if any(m.startswith('contribution') for m in metrics) else None,'City comparisons use weighted aggregates within each city, not averages of city rates.')
     if kind=='ranking':
         measure='contribution_per_order' if 'contribution_per_order' in metrics else 'contribution' if 'contribution' in metrics else metrics[0]
-        values=[{'city':r['segment'],'value':kpis([x for x in rows if x['city']==r['segment']],scenario,[])[measure]} for r in grouped(rows,'city',scenario)]
+        values=[]
+        for r in grouped(rows,'city',scenario):
+            stat=kpis([x for x in rows if x['city']==r['segment']],scenario,[])
+            values.append({'city':r['segment'],'value':stat[measure],
+                           'total_contribution':stat['contribution'],
+                           'contribution_per_order':stat['contribution_per_order']})
         descending=intent.ranking_direction=='descending'
         values.sort(key=lambda x:float('-inf') if x['value'] is None else x['value'],reverse=descending)
         if not values:return _unsupported('No city observations match the requested ranking.')
         label={'contribution':'total contribution','contribution_per_order':'contribution per order'}.get(measure,measure.replace('_',' '))
         winner=values[0]
         default_note=' Nighttime is assumed for a city loss ranking when no day/night band is given.' if band=='All' and measure.startswith('contribution') else ''
-        return ask.result(f"{winner['city']} ranks {'highest' if descending else 'lowest'} for {label} at {ask.fmt_metric(measure,winner['value'])} under Scenario {scenario}.{default_note}",values,'dashboard/data/cube.csv; dashboard/logic.py',f'{", ".join(cities)}; weeks {weeks}; {band}; delivered orders',label,scenario if 'contribution' in measure else None,'Total contribution and contribution per order are different rankings. Fixed cost under filters is a reporting allocation.')
+        if 'contribution' in measure and winner['value'] is not None:
+            direction='highest contribution' if descending else 'largest loss'
+            if winner['value']<0: conclusion=f"{winner['city']} has the {direction} {label}: {ask.fmt_metric(measure,winner['value'])}."
+            else: conclusion=f"{winner['city']} has the {'highest' if descending else 'lowest'} {label}: {ask.fmt_metric(measure,winner['value'])}."
+            if measure=='contribution_per_order':
+                conclusion+=f" Its total contribution for this scope is {ask.inr(winner['total_contribution'])}."
+            else:
+                conclusion+=f" Its contribution per order is {ask.inr(winner['contribution_per_order'])}."
+        else: conclusion=f"{winner['city']} ranks {'highest' if descending else 'lowest'} for {label} at {ask.fmt_metric(measure,winner['value'])}."
+        return ask.result(conclusion+f" Scenario {scenario}.{default_note}",values,'dashboard/data/cube.csv; dashboard/logic.py',f'{", ".join(cities)}; weeks {weeks}; {band}; delivered orders',label,scenario if 'contribution' in measure else None,'Total contribution and contribution per order are different rankings. Fixed cost under filters is a reporting allocation.')
 
     stats=kpis(rows,scenario,[])
-    direct='; '.join(f"{labels[m]}: {ask.fmt_metric(m,stats[m])}" for m in metrics)
+    if 'contribution' in metrics and stats['contribution'] is not None:
+        band_label='night' if band=='night' else 'day' if band=='day' else 'selected'
+        state='making money' if stats['contribution']>=0 else 'losing money'
+        direct=f"These {band_label} operations are {state}: total contribution is {ask.inr(stats['contribution'])} across {int(stats['orders']):,} orders ({ask.inr(stats['contribution_per_order'])} per order)."
+        direct+=' '+('; '.join(f"{labels[m]}: {ask.fmt_metric(m,stats[m])}" for m in metrics if m!='contribution'))
+        direct=direct.rstrip(' ;')
+    else: direct='; '.join(f"{labels[m]}: {ask.fmt_metric(m,stats[m])}" for m in metrics)
     scope=f'{", ".join(cities)}; launch weeks {weeks}; {band}; {group}; cleaned delivered orders'
-    return ask.result(direct+'.',[{'metric':m,'value':stats[m]} for m in metrics],'dashboard/data/cube.csv; dashboard/logic.py',scope,'INR, orders or rates as labeled',scenario if any(m.startswith('contribution') for m in metrics) else None,'KPI ratios use aggregate numerators and denominators. Filtered store expenses are allocations, not avoidable costs.')
+    if direct and not direct.endswith('.'):direct+='.'
+    evidence=[{'metric':m,'value':stats[m]} for m in metrics]
+    if 'contribution' in metrics:evidence[metrics.index('contribution')].update(total_contribution=stats['contribution'],contribution_per_order=stats['contribution_per_order'],orders=stats['orders'])
+    return ask.result(direct,evidence,'dashboard/data/cube.csv; dashboard/logic.py',scope,'INR, orders or rates as labeled',scenario if any(m.startswith('contribution') for m in metrics) else None,'KPI ratios use aggregate numerators and denominators. Filtered store expenses are allocations, not avoidable costs.')

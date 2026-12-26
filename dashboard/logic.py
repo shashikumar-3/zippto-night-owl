@@ -22,13 +22,15 @@ def kpis(rows,scenario='A',repeat_cube=None):
  valid=(bands=={'night'} and weeks==set(range(1,9)))
  rr=[r for r in rc if r['city'] in cities and r['experiment_group'] in groups]
  denom=sum(int(r['night_customers']) for r in rr);num=sum(int(r['repeat_customers']) for r in rr)
- x.update(repeat_customers=num if valid else None,night_customers=denom if valid else None,repeat_pct=(100*num/denom if valid and denom else None),repeat_note=('Exact distinct users in selected city/arm cells.' if valid else 'Unavailable: exact repeat supports full 8-week night window only; select all weeks and night band.'))
+ x.update(repeat_customers=num if valid else None,night_customers=denom if valid else None,repeat_pct=(100*num/denom if valid and denom else None),repeat_note=('Exact distinct users in selected city/arm cells.' if valid else 'Unavailable: exact night-repeat counts support the full 8-week window and night or all-band scope. Day-only and partial-week scopes are not published.'))
  x['waterfall']=[{'component':'Goods contribution','INR':total('goods_'+s)},{'component':'Delivery fees','INR':total('delivery_fees')},{'component':'Rider expense','INR':-total('rider_cost')},{'component':'Packaging','INR':-total('packaging_cost')},{'component':'Allocated store expense','INR':-total('fixed_cost')},{'component':'Contribution','INR':x['contribution']}]
  return x
 
 
 def exact_repeat(cities,weeks,band,group):
- if band!='night' or set(weeks)!=set(range(1,9)) or not cities:return None
+ # Repeat is specifically a night-order metric. An All-band selection still
+ # supports it because the published distinct-customer cube is night-only.
+ if band not in ('night','All') or set(weeks)!=set(range(1,9)) or not cities:return None
  key='|'.join(sorted(cities))
  rows=[r for r in load('repeat_combinations.csv') if r['cities']==key and r['experiment_group']==group]
  if not rows:return None

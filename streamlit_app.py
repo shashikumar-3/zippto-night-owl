@@ -39,14 +39,44 @@ def answer_question(question, context=None):
  response['_assistant_mode']='Deterministic fallback' if calls<40 else 'Deterministic fallback (session usage limit)'
  return response
 st.set_page_config(page_title='Zippto Night Operations',layout='wide')
-st.markdown('<style>.stApp{background:#071426;color:#edf4ff}.block-container{max-width:1500px}h1,h2,h3{color:#edf4ff}[data-testid="stMetric"]{background:#10233b;border-radius:10px;padding:12px}</style>',unsafe_allow_html=True)
+st.markdown('<style>.stApp{background:#071426;color:#edf4ff}.block-container{max-width:1500px;padding-left:clamp(1rem,3vw,3rem);padding-right:clamp(1rem,3vw,3rem)}h1,h2,h3{color:#edf4ff}[data-testid="stMetric"]{background:#10233b;border:1px solid #1a3551;border-radius:10px;padding:14px;min-height:106px}[data-testid="stMetricLabel"]{white-space:normal;font-size:.9rem}[data-testid="stMetricValue"]{font-size:clamp(1rem,1.35vw,1.45rem);line-height:1.25;white-space:normal;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}@media(max-width:700px){[data-testid="stMetric"]{min-height:88px;padding:10px}[data-testid="stMetricValue"]{font-size:1rem}}</style>',unsafe_allow_html=True)
 st.caption('ZIP P TO / OPERATIONS INTELLIGENCE');st.title('Night Operations Command Center')
 st.caption('28 September - 22 November 2026 | IST | Cleaned delivered orders')
 def money(v):
  if v is None:return 'Unavailable'
  sign='-' if v<0 else '';a,b=f'{abs(v):.2f}'.split('.');last=a[-3:];a=a[:-3];parts=[]
  while a:parts.insert(0,a[-2:]);a=a[:-2]
- return sign+'INR '+','.join(parts+[last])+'.'+b
+ return sign+'₹'+','.join(parts+[last])+'.'+b
+
+def readable_evidence(rows):
+ """Convert allowlisted aggregate fields into a compact business-facing table."""
+ labels={'city':'City','value':'Requested result','metric':'Measure','hour_band':'Hour band','repeat':'Repeat customers','customers':'Night customers','rate':'Repeat rate','forecast':'Forecast orders','lower80':'80% lower bound','upper80':'80% upper bound','model':'Forecast model','control':'Control','treatment':'Free delivery','difference':'Difference','ci_low':'95% CI lower','ci_high':'95% CI upper','p_value':'p-value','n_control':'Control users','n_treatment':'Treatment users','orders':'Orders','contribution_per_order':'Contribution / order','total_contribution':'Total contribution','scenario':'Scenario','experiment_group':'Assignment group','night_customers':'Night customers','repeat_customers':'Repeat customers','night_frequency':'Night orders / assigned user','lift_pct':'Frequency lift','gross_gmv':'Gross GMV','net_gmv':'Net GMV','on_time_rate':'On-time rate','refund_rate':'Refund rate','orders_per_assigned_user':'Orders / assigned user','daytime_active_users':'Daytime-active customers','assigned_users':'Night customers in cohort','daytime_orders':'Daytime orders','daytime_aov':'Daytime AOV','daytime_conversion':'Daytime conversion','repeat_day_customers':'Repeat daytime customers'}
+ if not rows:return []
+ keys=[]
+ preferred=['city','metric','hour_band','scenario','value','forecast','lower80','upper80','model','repeat','customers','assigned_users','daytime_active_users','daytime_orders','daytime_aov','daytime_conversion','repeat_day_customers','rate','total_contribution','contribution_per_order','control','treatment','difference','ci_low','ci_high','p_value','orders','n_control','n_treatment']
+ present={key for row in rows for key in row}
+ keys=[key for key in preferred if key in present][:8]
+ if not keys:keys=list(rows[0])[:6]
+ # Limit dense statistical rows while keeping estimates and uncertainty.
+ out=[]
+ for row in rows[:16]:
+  item={}
+  metric=str(row.get('metric','')).lower()
+  for key in keys:
+   value=row.get(key)
+   if value is None:item[labels.get(key,key.replace('_',' ').title())]='Unavailable';continue
+   try:number=float(value)
+   except (TypeError,ValueError):number=None
+   if number is None:shown=str(value)
+   elif key=='p_value':shown=f'{number:.3g}'
+   elif key in ('rate','on_time_rate','refund_rate','lift_pct') or 'conversion' in key:shown=f'{number*100:.2f}%' if key!='lift_pct' else f'{number:.2f}%'
+   elif any(term in key for term in ('gmv','contribution','aov','refund','cost','fee','revenue','inr')) or (key in ('control','treatment','difference','ci_low','ci_high') and any(term in metric for term in ('contribution','gmv','aov'))):shown=money(number)
+   elif key in ('orders','repeat','customers','night_customers','repeat_customers','assigned_users','daytime_active_users','daytime_orders','repeat_day_customers','n_control','n_treatment'):shown=f'{number:,.0f}'
+   elif key in ('control','treatment','difference','ci_low','ci_high') and ('frequency' in metric or 'orders' in metric):shown=f'{number:.4f}'
+   else:shown=f'{number:,.3f}'
+   item[labels.get(key,key.replace('_',' ').title())]=shown
+  out.append(item)
+ return out
 
 def chart(fig,title):
  fig.update_layout(title=title,template='plotly_dark',paper_bgcolor='#071426',plot_bgcolor='#071426',margin=dict(t=55,b=35,l=25,r=25),legend=dict(orientation='h'))
@@ -58,30 +88,33 @@ except (OSError,ValueError):
 with st.sidebar:
  st.header('Operational filters')
  if st.button('Reset filters'):
-  for key in ['cities','weeks','band','group','scenario']:st.session_state.pop(key,None)
+  for key in ['cities','weeks','band','group']:st.session_state.pop(key,None)
  selected=st.multiselect('Cities',cities,default=cities,key='cities')
  weeks=st.multiselect('Weeks since launch',list(range(1,9)),default=list(range(1,9)),key='weeks')
  band=st.selectbox('Hour band',['All','night','day'],key='band')
  group=st.selectbox('Assignment arm',['All','control','free_delivery'],key='group')
- scenario=st.radio('Financial scenario',['A','B'],key='scenario',help='A: literal cost sheet. B: refunds reduce goods revenue base.')
-page=st.radio('Section',['Executive Overview','Profitability Lab','Experiment Lab','Operational Diagnostics','Daytime Customer Behavior','Demand Forecast','Ask the Data'],horizontal=True)
-rows=filtered(cube,selected,band,weeks,group);k=kpis(rows,scenario,[]);suffix=scenario.lower()
-st.caption(f"Operational scope: {', '.join(selected) or 'no cities'} | weeks {', '.join(map(str,weeks)) or 'none'} | {band} | {group} | scenario {scenario}")
+ page=st.radio('Section',['Executive Overview','Profitability Lab','Experiment Lab','Operational Diagnostics','Daytime Customer Behavior','Demand Forecast','Ask the Data'],horizontal=True)
+ rows=filtered(cube,selected,band,weeks,group);scenario='A';k=kpis(rows,scenario,[]);suffix=scenario.lower()
+st.caption(f"Operational scope: {', '.join(selected) or 'no cities'} | weeks {', '.join(map(str,weeks)) or 'none'} | {band} | {group}")
 if page not in ['Executive Overview','Profitability Lab','Operational Diagnostics']:
  st.caption('The sidebar above filters operational pages only; this section uses the independent scope controls shown below.')
 if page in ['Executive Overview','Profitability Lab','Operational Diagnostics'] and not rows:st.info('No observations match these selections. Select a city and week.');st.stop()
 if page=='Executive Overview':
+ scenario=st.radio('Contribution accounting scenario',['A','B'],horizontal=True,key='exec_scenario',help='A uses the literal cost-sheet goods-contribution base. B reduces that base for refunds.')
+ suffix=scenario.lower();k=kpis(rows,scenario,[])
  st.subheader('Night variable contribution is positive; full night operations lose money')
- st.caption('Portfolio conclusion across all cities and eight weeks, under both accounting scenarios. Cards below use your selections.')
- repeat=exact_repeat(selected,weeks,band,group)
+ st.caption(f'Cards use the operational filters above and Scenario {scenario}. Variable contribution can be positive while fully loaded night contribution is negative.')
+ repeat=exact_repeat(selected,weeks,'night' if band=='All' else band,group)
  values=[('Delivered orders',f"{int(k['orders']):,}"),('Gross GMV',money(k['gmv'])),('Net GMV',money(k['net_gmv'])),('AOV',money(k['aov'])),('Total contribution',money(k['contribution'])),('Contribution / order',money(k['contribution_per_order'])),('Night share',f"{k['night_share']:.2%}"),('On-time',f"{k['on_time_rate']:.2%}"),('Refund rate',f"{k['refund_rate']:.2%}"),('Night repeat',f"{repeat['rate']:.2%}" if repeat and repeat['rate'] is not None else 'Unavailable')]
- for start in [0,5]:
-  for c,(label,value) in zip(st.columns(5),values[start:start+5]):c.metric(label,value)
- st.caption('Repeat counts are exact city-union/arm queries and require night-only, all eight weeks. Rates use summed numerators and denominators.')
+ for start in [0,3,6,9]:
+  for c,(label,value) in zip(st.columns(3),values[start:start+3]):c.metric(label,value)
+ st.caption('Repeat counts are exact distinct-customer city-union/arm queries. Night repeat is shown for night or All hour-band scope and all eight weeks; day-only or partial-week selections are unavailable. Rates use their exact denominators.')
  for grain,title in [('launch_week','Weekly demand and contribution'),('hour_band','Day versus night'),('city','City performance')]:
   g=grouped(rows,grain,scenario)
   chart(go.Figure([go.Bar(x=[r['segment'] for r in g],y=[r['orders'] for r in g],name='Orders'),go.Scatter(x=[r['segment'] for r in g],y=[r['contribution_per_order'] for r in g],name='INR / order',yaxis='y2')]).update_layout(yaxis2=dict(overlaying='y',side='right',title='INR / order')),title)
 elif page=='Profitability Lab':
+ scenario=st.radio('Contribution accounting scenario',['A','B'],horizontal=True,key='profit_scenario',help='A: literal cost-sheet interpretation. B: refund-adjusted goods contribution.')
+ suffix=scenario.lower();k=kpis(rows,scenario,[])
  g=grouped(rows,'city',scenario)
  chart(go.Figure(go.Bar(x=[r['segment'] for r in g],y=[r['contribution'] for r in g],marker_color=['#fb7185' if r['contribution']<0 else '#62d8c4' for r in g])),'Selected contribution by city (INR)')
  st.dataframe([dict(city=r['segment'],orders=r['orders'],contribution=r['contribution'],per_order=r['contribution_per_order']) for r in g],hide_index=True)
@@ -95,6 +128,8 @@ elif page=='Profitability Lab':
  chart(go.Figure(go.Bar(x=[float(r['bin_lower']) for r in dist],y=[int(r['store_nights']) for r in dist])),'Store-night contribution distribution: full window, selected cities')
  st.dataframe([r for r in load('store_summary.csv') if r['city'] in selected],hide_index=True)
 elif page=='Operational Diagnostics':
+ scenario=st.radio('Contribution accounting scenario',['A','B'],horizontal=True,key='ops_scenario',help='Only contribution measures change; operational counts and rates do not.')
+ suffix=scenario.lower()
  hr=filtered(hours,selected,band,weeks,group);g=grouped(hr,'hour_ist',scenario);g.sort(key=lambda r:int(r['segment']))
  for metric,title in [('orders','Hourly demand'),('contribution_per_order','Hourly allocated contribution / order'),('on_time_rate','Hourly on-time delivery')]:chart(go.Figure(go.Bar(x=[r['segment'] for r in g],y=[r[metric] for r in g])),title)
  st.caption('Hourly expense is allocated from each store-night and is not independently avoidable.')
@@ -104,6 +139,8 @@ elif page=='Operational Diagnostics':
  st.caption('Full-window night totals by selected cities; arm/week/band filters do not apply. These are city-date aggregates, not individual stores. Cells require at least five orders.')
  st.dataframe([r for r in load('store_nights.csv') if r['city'] in selected],hide_index=True)
 elif page=='Experiment Lab':
+ scenario=st.radio('Variable contribution scenario',['A','B'],horizontal=True,key='exp_scenario',help='Select the validated refund accounting sensitivity. Randomized assigned-user denominators do not change.')
+ suffix=scenario.lower()
  st.info('Experiment controls are separate: operational city/week/band/arm filters are ignored. Both assigned arms are always retained. Scenario A/B affects global contribution outcomes only.')
  scope=st.selectbox('Experiment population',['Global ITT']+cities,key='exp_scope')
  core=load('exp_core_metrics.csv');by={r['metric']:r for r in core}
@@ -127,8 +164,12 @@ elif page=='Experiment Lab':
  st.dataframe([r for r in load('exp_novelty_tests.csv') if r['metric']=='night_orders'],hide_index=True)
  st.caption('Within-user time contrasts account for repeated weeks. Attenuation does not establish a psychological novelty mechanism. Weekly intervals are pointwise; multiweek intervals are not averaged.')
  st.subheader('City heterogeneity tests');st.dataframe(load('exp_heterogeneity_tests.csv'),hide_index=True);st.caption('Subgroup differences do not establish heterogeneity; city frequency interaction p=0.321 and variable contribution p=0.604.')
- comp=['goods_contribution_a','delivery_fee','rider_cost','packaging_cost'];ys=[float(by[x]['difference'])*(-1 if x in ['rider_cost','packaging_cost'] else 1) for x in comp]
- chart(go.Figure(go.Waterfall(x=comp+['Variable effect A'],y=ys+[float(by['variable_contribution_a']['difference'])],measure=['relative']*4+['total'])),'Global incremental economics: INR per assigned user, scenario A')
+ econ={r['metric']:float(r['incremental_total'])/float(r['users']) for r in load('exp_incremental_economics.csv') if r['population'].startswith('observed') and int(r['incremental_fixed_cost_assumption'])==0}
+ variable=float(by['variable_contribution_'+suffix]['difference'])
+ goods=econ['goods_contribution_a'] if suffix=='a' else variable-econ['delivery_fee']+econ['rider_cost']+econ['packaging_cost']
+ comp=['Goods contribution','Delivery fee','Rider expense','Packaging expense']
+ ys=[goods,econ['delivery_fee'],-econ['rider_cost'],-econ['packaging_cost']]
+ chart(go.Figure(go.Waterfall(x=comp+[f'Variable effect {scenario}'],y=ys+[variable],measure=['relative']*4+['total'])) ,f'Global incremental economics: INR per assigned user, Scenario {scenario}')
  st.dataframe([r for r in load('exp_incremental_economics.csv') if r['metric']=='variable_contribution_'+suffix and r['population'].startswith('observed')],hide_index=True)
  st.caption('Scales to the observed treated population under no interference. Shared fixed costs are not treatment-caused; additional costs shown are explicit sensitivity assumptions.')
  st.success('Modify the offer and test alternative fee levels before expansion. Frequency rises, variable contribution falls, conversion improvement is inconclusive, and initial lift attenuates. Do not close cities based only on descriptive treatment subgroups.')
@@ -195,11 +236,13 @@ elif page=='Ask the Data':
    elif response['status']=='answer':st.markdown(response['answer'])
    elif response['status']=='clarification':st.info(response['answer'])
    else:st.warning(response['answer'])
+   evidence=readable_evidence(response.get('data',[])) if response['status']=='answer' else []
+   if evidence:
+    st.markdown('**Validated results**')
+    st.dataframe(evidence,hide_index=True,width='stretch')
    with st.expander('Scope, source and methodology'):
     st.markdown(f"**Scope:** {response['scope']}  \n**Source:** {response['source']}"+(f"  \n**Accounting scenario:** {response['scenario']}" if response.get('scenario') else ''))
     if response.get('limitations'):st.caption(response['limitations'])
-    if len(response.get('data',[]))>1:
-     st.dataframe([{key.replace('_',' ').title():value for key,value in row.items()} for row in response['data']],hide_index=True)
  question=st.chat_input('Ask about orders, margin, experiment, daytime behavior or forecast')
  if suggested or question:
   prompt=suggested or question
