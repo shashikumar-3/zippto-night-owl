@@ -81,28 +81,35 @@ def deterministic_explanation(response):
 st.set_page_config(page_title='Zippto Night Operations',layout='wide')
 st.markdown("""<style>
 :root {color-scheme:dark}
-.stApp {background:#101722;color:#e7edf4}
-.block-container {max-width:1280px;padding:2.2rem clamp(1rem,3.5vw,3rem) 4rem}
+.stApp {background:radial-gradient(ellipse at 90% 0%,rgba(29,111,113,.16),transparent 42%),radial-gradient(circle,rgba(133,170,190,.045) 1px,transparent 1px),linear-gradient(145deg,#18283c,#1b3040 65%,#193c43);background-size:auto,24px 24px,auto;color:#e7edf4}
+.block-container {max-width:1280px;padding:1.4rem clamp(1rem,3.5vw,3rem) 3rem}
 h1 {font-size:2.15rem!important;font-weight:650!important;letter-spacing:-.055rem;line-height:1.15!important}
 h2 {font-size:1.35rem!important;font-weight:600!important;letter-spacing:-.02rem}
 h3 {font-size:1.12rem!important;font-weight:600!important}
 p,li {line-height:1.65}
 [data-testid="stCaptionContainer"] {color:#a8b5c5}
-[data-testid="stSidebar"] {background:#131e2c;border-right:1px solid #263445}
+[data-testid="stSidebar"] {background:#213448;border-right:1px solid #263445}
 [data-testid="stSidebar"] .block-container {padding-top:1.5rem}
 [data-testid="stSidebar"] [role="radiogroup"] {gap:.2rem}
 [data-testid="stSidebar"] [role="radiogroup"] label {padding:.45rem .25rem;font-size:.9rem}
-[data-testid="stMetric"] {background:#172230;border:1px solid #2a3849;border-radius:5px;padding:1rem 1.1rem;min-height:105px}
-[data-testid="stMetricLabel"] {color:#a8b5c5;font-size:.8rem;white-space:normal;letter-spacing:.015rem}
-[data-testid="stMetricValue"] {font-size:clamp(1.15rem,1.65vw,1.75rem);font-weight:550;line-height:1.35;font-variant-numeric:tabular-nums;white-space:normal;overflow-wrap:break-word;letter-spacing:-.035rem}
-[data-testid="stMetricValue"]>div {text-overflow:clip;overflow:visible;white-space:normal}
+[data-testid="stMetric"] {background:#263b4e;border:1px solid #3b5368;border-radius:12px;padding:1rem 1.1rem;height:116px;box-shadow:0 6px 20px rgba(0,0,0,.12)}
+[data-testid="stMetricLabel"] {min-height:1.8rem;color:#a8b5c5;font-size:.8rem;white-space:normal;letter-spacing:.015rem}
+[data-testid="stMetricValue"] {font-size:clamp(1rem,1.45vw,1.5rem);font-weight:550;line-height:1.35;font-variant-numeric:tabular-nums;white-space:nowrap;overflow-wrap:normal;letter-spacing:-.035rem}
+[data-testid="stMetricValue"]>div {text-overflow:clip;overflow:visible;white-space:nowrap}
 [data-testid="stDataFrame"], [data-testid="stPlotlyChart"] {border-radius:5px;overflow:hidden}
-[data-testid="stChatMessage"] {background:#172230;border:1px solid #2a3849;border-radius:6px;padding:1.2rem;margin-bottom:1rem}
+[data-testid="stChatMessage"] {background:#263b4e;border:1px solid #3b5368;border-radius:6px;padding:1.2rem;margin-bottom:1rem}
 .stButton>button {border-radius:5px;border-color:#354559;background:transparent;white-space:normal;height:auto;min-height:2.5rem;text-align:left}
 .stButton>button:hover {border-color:#68b8ad;color:#a6e0d5}
 [data-testid="stExpander"] {border-radius:5px;border-color:#2a3849}
 [data-testid="stAlert"] {border-radius:5px}
 a {color:#8bd2c5}
+[data-testid="stSidebar"] label:has(input:checked) {background:rgba(87,178,165,.12);border-left:3px solid #72b9ae;border-radius:5px;color:#b7eee3}
+.zippto-hero {padding:1rem 1.3rem;margin-bottom:1rem;border:1px solid #29414e;border-radius:14px;background:radial-gradient(ellipse at top right,rgba(59,153,149,.18),transparent 65%),linear-gradient(110deg,#243d54,#214650);box-shadow:0 10px 35px rgba(0,0,0,.12)}
+.zippto-hero .brand {color:#8bd2c5;font-size:.72rem;letter-spacing:.18rem;font-weight:700}
+.zippto-hero h1 {margin:.4rem 0!important;padding:0!important}
+.zippto-hero p {margin:0;color:#a8b5c5;font-size:.85rem}
+@media(min-width:701px) and (max-width:1000px) {[data-testid="stMetricValue"] {font-size:1rem}}
+
 @media(max-width:700px) {
  .block-container {padding:1rem 1rem 3rem}
  h1 {font-size:1.65rem!important}
@@ -111,9 +118,8 @@ a {color:#8bd2c5}
  [data-testid="stChatMessage"] {padding:.8rem}
 }
 </style>""",unsafe_allow_html=True)
-st.caption('ZIPPTO  /  NIGHT OPERATIONS')
-st.title('Night Operations Command Center')
-st.caption('28 Sep – 22 Nov 2026  ·  Indian Standard Time  ·  Cleaned, delivered orders')
+st.markdown('<div class="zippto-hero"><div class="brand">ZIPPTO / NIGHT OWL</div><h1>Night Operations Command Center</h1><p>28 Sep &ndash; 22 Nov 2026 &middot; Indian Standard Time &middot; Cleaned, delivered orders</p></div>',unsafe_allow_html=True)
+NAV_ICONS=dict(zip(['Executive Overview','Profitability Lab','Experiment Lab','Operational Diagnostics','Daytime Customer Behavior','Demand Forecast','Ask the Data'],[chr(n) for n in [0x1F4CA,0x1F4B0,0x1F9EA,0x1F69A,0x1F465,0x1F4C8,0x1F916]]))
 
 def money(v):
  if v is None:return 'Unavailable'
@@ -158,7 +164,7 @@ def readable_evidence(rows):
 
 def chart(fig,title):
  fig.update_layout(title=dict(text=title,font=dict(size=17,color='#e7edf4')),template='plotly_dark',
-  paper_bgcolor='#101722',plot_bgcolor='#101722',height=360,
+  paper_bgcolor='rgba(0,0,0,0)',plot_bgcolor='rgba(0,0,0,0)',height=360,
   colorway=['#72b9ae','#e5ad68','#8ea8d8','#b7a0ce'],
   font=dict(family='Arial, sans-serif',size=12,color='#a8b5c5'),
   margin=dict(t=65,b=50,l=50,r=50),legend=dict(orientation='h',y=-.2,x=0),
@@ -176,7 +182,7 @@ except (OSError,ValueError):
  st.error('Public dashboard assets are missing or invalid. Run the offline export and include dashboard/data in the deployment.');st.stop()
 with st.sidebar:
  st.markdown('### Workspace')
- page=st.radio('Section',['Executive Overview','Profitability Lab','Experiment Lab','Operational Diagnostics','Daytime Customer Behavior','Demand Forecast','Ask the Data'],label_visibility='collapsed')
+ page=st.radio('Section',['Executive Overview','Profitability Lab','Experiment Lab','Operational Diagnostics','Daytime Customer Behavior','Demand Forecast','Ask the Data'],label_visibility='collapsed',format_func=lambda name: NAV_ICONS[name]+' '+name)
  st.divider()
  with st.expander('Filter operational results',expanded=page in ['Executive Overview','Profitability Lab','Operational Diagnostics']):
   if st.button('Reset filters'):
@@ -188,7 +194,7 @@ with st.sidebar:
  st.caption('Night = 00:00–04:00 IST. Financial amounts in INR.')
  st.markdown('[Business report](https://github.com/shashikumar-3/zippto-night-owl/blob/main/reports/Zippto_Night_Owl_Business_Analytics_Report.pdf)  ·  [SQL & methodology](https://github.com/shashikumar-3/zippto-night-owl)')
 rows=filtered(cube,selected,band,weeks,group);scenario='A';k=kpis(rows,scenario,[]);suffix=scenario.lower()
-st.markdown('## '+page)
+st.markdown('## '+NAV_ICONS[page]+' '+page)
 if page in ['Executive Overview','Profitability Lab','Operational Diagnostics']:
  st.caption(f"{', '.join(selected) or 'No cities'}  ·  Weeks {', '.join(map(str,weeks)) or 'none'}  ·  {band.title()} hours  ·  {group.replace('_',' ').title()}")
 if page not in ['Executive Overview','Profitability Lab','Operational Diagnostics']:
@@ -201,6 +207,7 @@ if page=='Executive Overview':
  repeat=exact_repeat(selected,weeks,'night' if band=='All' else band,group)
  values=[('Delivered orders',f"{int(k['orders']):,}"),('Gross GMV',money(k['gmv'])),('Net GMV',money(k['net_gmv'])),('AOV',money(k['aov'])),('Total contribution',money(k['contribution'])),('Contribution / order',money(k['contribution_per_order'])),('Night share',f"{k['night_share']:.2%}"),('On-time',f"{k['on_time_rate']:.2%}"),('Refund rate',f"{k['refund_rate']:.2%}"),('Night repeat',f"{repeat['rate']:.2%}" if repeat and repeat['rate'] is not None else 'Unavailable')]
  for start,count in [(0,3),(3,3),(6,4)]:
+  if start==6:st.divider();st.caption('SERVICE & CUSTOMER HEALTH')
   for c,(label,value) in zip(st.columns(count),values[start:start+count]):c.metric(label,value)
  st.caption('Repeat counts are exact distinct-customer city-union/arm queries. Night repeat is shown for night or All hour-band scope and all eight weeks; day-only or partial-week selections are unavailable. Rates use their exact denominators.')
  for grain,title in [('launch_week','Weekly demand and contribution'),('hour_band','Day versus night'),('city','City performance')]:
