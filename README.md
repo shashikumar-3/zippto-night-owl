@@ -11,6 +11,10 @@ An evidence-led analysis of Zippto's midnight-to-4 AM grocery delivery launch. T
 
 See [all twelve business answers and SQL](reports/12_BUSINESS_ANSWERS.md), [unit economics](reports/UNIT_ECONOMICS.md), and [experiment analysis](reports/EXPERIMENT_ANALYSIS.md).
 
+## Report
+
+Download the [Zippto Night Owl — Business Analytics Report (PDF)](reports/Zippto_Night_Owl_Business_Analytics_Report.pdf). It consolidates the M1–M7 evidence, the twelve official answers, experiment findings, dashboard details, limitations, and the one-page CFO memo.
+
 ## Dashboard
 
 **Previously deployed URL:** [Zippto Night Operations Command Center](https://zippto-night-owl-an.streamlit.app/). Phase 7 code is now pushed, but the updated public deployment could not be verified from this environment. The app has Executive Overview, Profitability Lab, Experiment Lab, Operational Diagnostics, Daytime Customer Behavior, Demand Forecast and Ask the Data. Committed `dashboard/data/` assets are aggregate-only; raw data, customer-level Parquet and credentials are not needed at runtime. Daytime customer cohorts are descriptive; randomized ITT results stay separate. The 23 Nov–20 Dec 2026 forecast uses data through 22 Nov and is an archived forecast-origin exercise without later actuals. Ask the Data uses Gemini for structured intent extraction when a key is configured, then retrieves every numerical result from validated allowlisted aggregates; deterministic fallback is available. It is not an unrestricted LLM. See the [dashboard guide](docs/DASHBOARD_GUIDE.md), [daytime analysis](reports/DAYTIME_CUSTOMER_ANALYSIS.md), [forecast report](reports/DEMAND_FORECAST.md), [Ask the Data guide](docs/ASK_THE_DATA_GUIDE.md) and [deployment instructions](docs/DASHBOARD_DEPLOYMENT.md).
@@ -67,7 +71,7 @@ Privacy review found no customer/order identifiers in public dashboard assets. A
 
 ## Current status
 
-Phases 0–7F are implemented. The independent end-to-end audit is recorded in [docs/INDEPENDENT_AUDIT.md](docs/INDEPENDENT_AUDIT.md). Local analytical pipelines, regression tests and the seven-section public-file smoke test passed during that audit. The supplied forecast is an archived forecast-origin exercise (data ends 2026-11-22), not realized forecast performance. The Streamlit Cloud URL is listed above, but live deployment is not independently verified from this environment. See [project status](docs/PROJECT_STATUS.md) and [Phase 7 progress](docs/PHASE7_PROGRESS.md).
+Phases 0–7F are implemented. The independent end-to-end audit is recorded in [docs/INDEPENDENT_AUDIT.md](docs/INDEPENDENT_AUDIT.md). Local analytical pipelines, regression tests and the seven-section public-file smoke test passed during that audit. The supplied forecast is an archived forecast-origin exercise (data ends 2026-11-22), not realized forecast performance. The Streamlit Cloud URL is listed above, but live deployment is not independently verified from this environment. See [project status](docs/PROJECT_STATUS.md) and the [independent audit](docs/INDEPENDENT_AUDIT.md).
 
 ## Ask the Data configuration
 

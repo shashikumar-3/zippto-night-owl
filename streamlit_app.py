@@ -79,9 +79,42 @@ def deterministic_explanation(response):
   return 'The figures are calculated from the validated aggregate data for the scope shown below.'
  return ''
 st.set_page_config(page_title='Zippto Night Operations',layout='wide')
-st.markdown('<style>.stApp{background:#071426;color:#edf4ff}.block-container{max-width:1500px;padding-left:clamp(1rem,3vw,3rem);padding-right:clamp(1rem,3vw,3rem)}h1,h2,h3{color:#edf4ff}[data-testid="stMetric"]{background:#10233b;border:1px solid #1a3551;border-radius:10px;padding:14px;min-height:106px}[data-testid="stMetricLabel"]{white-space:normal;font-size:.9rem}[data-testid="stMetricValue"]{font-size:clamp(1rem,1.35vw,1.45rem);line-height:1.25;white-space:normal;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}@media(max-width:700px){[data-testid="stMetric"]{min-height:88px;padding:10px}[data-testid="stMetricValue"]{font-size:1rem}}</style>',unsafe_allow_html=True)
-st.caption('ZIP P TO / OPERATIONS INTELLIGENCE');st.title('Night Operations Command Center')
-st.caption('28 September - 22 November 2026 | IST | Cleaned delivered orders')
+st.markdown("""<style>
+:root {color-scheme:dark}
+.stApp {background:#101722;color:#e7edf4}
+.block-container {max-width:1280px;padding:2.2rem clamp(1rem,3.5vw,3rem) 4rem}
+h1 {font-size:2.15rem!important;font-weight:650!important;letter-spacing:-.055rem;line-height:1.15!important}
+h2 {font-size:1.35rem!important;font-weight:600!important;letter-spacing:-.02rem}
+h3 {font-size:1.12rem!important;font-weight:600!important}
+p,li {line-height:1.65}
+[data-testid="stCaptionContainer"] {color:#a8b5c5}
+[data-testid="stSidebar"] {background:#131e2c;border-right:1px solid #263445}
+[data-testid="stSidebar"] .block-container {padding-top:1.5rem}
+[data-testid="stSidebar"] [role="radiogroup"] {gap:.2rem}
+[data-testid="stSidebar"] [role="radiogroup"] label {padding:.45rem .25rem;font-size:.9rem}
+[data-testid="stMetric"] {background:#172230;border:1px solid #2a3849;border-radius:5px;padding:1rem 1.1rem;min-height:105px}
+[data-testid="stMetricLabel"] {color:#a8b5c5;font-size:.8rem;white-space:normal;letter-spacing:.015rem}
+[data-testid="stMetricValue"] {font-size:clamp(1.15rem,1.65vw,1.75rem);font-weight:550;line-height:1.35;font-variant-numeric:tabular-nums;white-space:normal;overflow-wrap:break-word;letter-spacing:-.035rem}
+[data-testid="stMetricValue"]>div {text-overflow:clip;overflow:visible;white-space:normal}
+[data-testid="stDataFrame"], [data-testid="stPlotlyChart"] {border-radius:5px;overflow:hidden}
+[data-testid="stChatMessage"] {background:#172230;border:1px solid #2a3849;border-radius:6px;padding:1.2rem;margin-bottom:1rem}
+.stButton>button {border-radius:5px;border-color:#354559;background:transparent;white-space:normal;height:auto;min-height:2.5rem;text-align:left}
+.stButton>button:hover {border-color:#68b8ad;color:#a6e0d5}
+[data-testid="stExpander"] {border-radius:5px;border-color:#2a3849}
+[data-testid="stAlert"] {border-radius:5px}
+a {color:#8bd2c5}
+@media(max-width:700px) {
+ .block-container {padding:1rem 1rem 3rem}
+ h1 {font-size:1.65rem!important}
+ [data-testid="stMetric"] {min-height:86px;padding:.85rem}
+ [data-testid="stMetricValue"] {font-size:1.45rem}
+ [data-testid="stChatMessage"] {padding:.8rem}
+}
+</style>""",unsafe_allow_html=True)
+st.caption('ZIPPTO  /  NIGHT OPERATIONS')
+st.title('Night Operations Command Center')
+st.caption('28 Sep – 22 Nov 2026  ·  Indian Standard Time  ·  Cleaned, delivered orders')
+
 def money(v):
  if v is None:return 'Unavailable'
  sign='-' if v<0 else '';a,b=f'{abs(v):.2f}'.split('.');last=a[-3:];a=a[:-3];parts=[]
@@ -124,34 +157,51 @@ def readable_evidence(rows):
  return out
 
 def chart(fig,title):
- fig.update_layout(title=title,template='plotly_dark',paper_bgcolor='#071426',plot_bgcolor='#071426',margin=dict(t=55,b=35,l=25,r=25),legend=dict(orientation='h'))
- st.plotly_chart(fig,width='stretch')
+ fig.update_layout(title=dict(text=title,font=dict(size=17,color='#e7edf4')),template='plotly_dark',
+  paper_bgcolor='#101722',plot_bgcolor='#101722',height=360,
+  colorway=['#72b9ae','#e5ad68','#8ea8d8','#b7a0ce'],
+  font=dict(family='Arial, sans-serif',size=12,color='#a8b5c5'),
+  margin=dict(t=65,b=50,l=50,r=50),legend=dict(orientation='h',y=-.2,x=0),
+  hoverlabel=dict(bgcolor='#1d2b3c',font_size=13),bargap=.36)
+ fig.update_xaxes(showgrid=False,zeroline=False,automargin=True)
+ fig.update_yaxes(gridcolor='#263445',zerolinecolor='#5a6a7f',automargin=True)
+ for trace in fig.data:
+  if trace.type=='waterfall':
+   trace.update(increasing=dict(marker_color='#72b9ae'),decreasing=dict(marker_color='#dd7d85'),totals=dict(marker_color='#8ea8d8'),connector=dict(line=dict(color='#516174',width=1)))
+ st.plotly_chart(fig,width='stretch',config={'displaylogo':False,'displayModeBar':'hover','responsive':True})
+
 try:
  cube=load('cube.csv');hours=load('hour_cube.csv');cities=sorted({r['city'] for r in cube})
 except (OSError,ValueError):
  st.error('Public dashboard assets are missing or invalid. Run the offline export and include dashboard/data in the deployment.');st.stop()
 with st.sidebar:
- st.header('Operational filters')
- if st.button('Reset filters'):
-  for key in ['cities','weeks','band','group']:st.session_state.pop(key,None)
- selected=st.multiselect('Cities',cities,default=cities,key='cities')
- weeks=st.multiselect('Weeks since launch',list(range(1,9)),default=list(range(1,9)),key='weeks')
- band=st.selectbox('Hour band',['All','night','day'],key='band')
- group=st.selectbox('Assignment arm',['All','control','free_delivery'],key='group')
- page=st.radio('Section',['Executive Overview','Profitability Lab','Experiment Lab','Operational Diagnostics','Daytime Customer Behavior','Demand Forecast','Ask the Data'],horizontal=True)
- rows=filtered(cube,selected,band,weeks,group);scenario='A';k=kpis(rows,scenario,[]);suffix=scenario.lower()
-st.caption(f"Operational scope: {', '.join(selected) or 'no cities'} | weeks {', '.join(map(str,weeks)) or 'none'} | {band} | {group}")
+ st.markdown('### Workspace')
+ page=st.radio('Section',['Executive Overview','Profitability Lab','Experiment Lab','Operational Diagnostics','Daytime Customer Behavior','Demand Forecast','Ask the Data'],label_visibility='collapsed')
+ st.divider()
+ with st.expander('Filter operational results',expanded=page in ['Executive Overview','Profitability Lab','Operational Diagnostics']):
+  if st.button('Reset filters'):
+   for key in ['cities','weeks','band','group']:st.session_state.pop(key,None)
+  selected=st.multiselect('Cities',cities,default=cities,key='cities')
+  weeks=st.multiselect('Weeks since launch',list(range(1,9)),default=list(range(1,9)),key='weeks')
+  band=st.selectbox('Hour band',['All','night','day'],key='band')
+  group=st.selectbox('Assignment arm',['All','control','free_delivery'],key='group')
+ st.caption('Night = 00:00–04:00 IST. Financial amounts in INR.')
+ st.markdown('[Business report](https://github.com/shashikumar-3/zippto-night-owl/blob/main/reports/Zippto_Night_Owl_Business_Analytics_Report.pdf)  ·  [SQL & methodology](https://github.com/shashikumar-3/zippto-night-owl)')
+rows=filtered(cube,selected,band,weeks,group);scenario='A';k=kpis(rows,scenario,[]);suffix=scenario.lower()
+st.markdown('## '+page)
+if page in ['Executive Overview','Profitability Lab','Operational Diagnostics']:
+ st.caption(f"{', '.join(selected) or 'No cities'}  ·  Weeks {', '.join(map(str,weeks)) or 'none'}  ·  {band.title()} hours  ·  {group.replace('_',' ').title()}")
 if page not in ['Executive Overview','Profitability Lab','Operational Diagnostics']:
  st.caption('The sidebar above filters operational pages only; this section uses the independent scope controls shown below.')
 if page in ['Executive Overview','Profitability Lab','Operational Diagnostics'] and not rows:st.info('No observations match these selections. Select a city and week.');st.stop()
 if page=='Executive Overview':
  scenario='A';suffix='a';k=kpis(rows,scenario,[])
- st.subheader('Night variable contribution is positive; full night operations lose money')
+ st.markdown('**Eight-week finding:** Night orders cover variable costs, but do not cover the full store operating cost.')
  st.caption('Contribution cards use Scenario A (literal cost-sheet interpretation). Scenario B is available in Profitability Lab. Variable contribution can be positive while fully loaded night contribution is negative.')
  repeat=exact_repeat(selected,weeks,'night' if band=='All' else band,group)
  values=[('Delivered orders',f"{int(k['orders']):,}"),('Gross GMV',money(k['gmv'])),('Net GMV',money(k['net_gmv'])),('AOV',money(k['aov'])),('Total contribution',money(k['contribution'])),('Contribution / order',money(k['contribution_per_order'])),('Night share',f"{k['night_share']:.2%}"),('On-time',f"{k['on_time_rate']:.2%}"),('Refund rate',f"{k['refund_rate']:.2%}"),('Night repeat',f"{repeat['rate']:.2%}" if repeat and repeat['rate'] is not None else 'Unavailable')]
- for start in [0,3,6,9]:
-  for c,(label,value) in zip(st.columns(3),values[start:start+3]):c.metric(label,value)
+ for start,count in [(0,3),(3,3),(6,4)]:
+  for c,(label,value) in zip(st.columns(count),values[start:start+count]):c.metric(label,value)
  st.caption('Repeat counts are exact distinct-customer city-union/arm queries. Night repeat is shown for night or All hour-band scope and all eight weeks; day-only or partial-week selections are unavailable. Rates use their exact denominators.')
  for grain,title in [('launch_week','Weekly demand and contribution'),('hour_band','Day versus night'),('city','City performance')]:
   g=grouped(rows,grain,scenario)
@@ -161,9 +211,10 @@ elif page=='Profitability Lab':
  suffix=scenario.lower();k=kpis(rows,scenario,[])
  g=grouped(rows,'city',scenario)
  chart(go.Figure(go.Bar(x=[r['segment'] for r in g],y=[r['contribution'] for r in g],marker_color=['#fb7185' if r['contribution']<0 else '#62d8c4' for r in g])),'Selected contribution by city (INR)')
- st.dataframe([dict(city=r['segment'],orders=r['orders'],contribution=r['contribution'],per_order=r['contribution_per_order']) for r in g],hide_index=True)
+ st.dataframe([{'City':r['segment'],'Delivered orders':f"{int(r['orders']):,}",'Total contribution':money(r['contribution']),'Contribution / order':money(r['contribution_per_order'])} for r in g],hide_index=True,width='stretch')
  wf=k['waterfall'];chart(go.Figure(go.Waterfall(x=[r['component'] for r in wf],y=[r['INR'] for r in wf],measure=['relative']*5+['total'])),'Revenue-to-contribution bridge (INR)')
- st.metric('Variable contribution',money(sum(float(r['variable_'+suffix]) for r in rows)));st.metric('Allocated fixed expense',money(k['fixed_cost']))
+ left,right=st.columns(2)
+ left.metric('Variable contribution',money(sum(float(r['variable_'+suffix]) for r in rows)));right.metric('Allocated fixed expense',money(k['fixed_cost']))
  st.warning('Fixed costs are reporting allocations under arm or hour filters. Closing an hour does not automatically save its allocation. Empty store-night costs remain in the full ledger.')
  st.subheader('Break-even scenarios: full 56-night horizon')
  st.dataframe([r for r in load('break_even.csv') if r['city'] in selected],hide_index=True)
@@ -178,7 +229,7 @@ elif page=='Operational Diagnostics':
  for metric,title in [('orders','Hourly demand'),('contribution_per_order','Hourly allocated contribution / order'),('on_time_rate','Hourly on-time delivery')]:chart(go.Figure(go.Bar(x=[r['segment'] for r in g],y=[r[metric] for r in g])),title)
  st.caption('Hourly expense is allocated from each store-night and is not independently avoidable.')
  for grain in ['city','hour_band']:
-  st.dataframe([dict(segment=r['segment'],orders=r['orders'],on_time=r['on_time_rate'],refund_rate=r['refund_rate']) for r in grouped(rows,grain,scenario)],hide_index=True)
+  st.dataframe([{'Segment':r['segment'],'Orders':f"{int(r['orders']):,}",'On-time delivery':f"{r['on_time_rate']:.2%}",'Refund rate':f"{r['refund_rate']:.2%}"} for r in grouped(rows,grain,scenario)],hide_index=True,width='stretch')
  st.subheader('Privacy-safe city/date diagnostic')
  st.caption('Full-window night totals by selected cities; arm/week/band filters do not apply. These are city-date aggregates, not individual stores. Cells require at least five orders.')
  st.dataframe([r for r in load('store_nights.csv') if r['city'] in selected],hide_index=True)
@@ -188,9 +239,14 @@ elif page=='Experiment Lab':
  scope=st.selectbox('Experiment population',['Global ITT']+cities,key='exp_scope')
  core=load('exp_core_metrics.csv');by={r['metric']:r for r in core}
  if scope=='Global ITT':
-  pop=load('exp_population.csv');st.dataframe(pop,hide_index=True);st.caption('42,000 originally assigned users, including zero-order users; 20,902 control and 21,098 treatment.')
+  pop=load('exp_population.csv')
+  c1,c2,c3=st.columns(3)
+  c1.metric('Assigned users','42,000');c2.metric('Control','20,902');c3.metric('Free delivery','21,098')
+  st.caption('42,000 originally assigned users, including zero-order users; 20,902 control and 21,098 treatment.')
   wanted=['night_conversion','night_frequency','variable_contribution_a','variable_contribution_b','night_aov','gmv','day_orders','overall_orders']
-  st.dataframe([by[x] for x in wanted],hide_index=True)
+  st.dataframe(readable_evidence([dict(by[x]) for x in wanted]),hide_index=True,width='stretch')
+  with st.expander('Full statistical results, including Holm correction'):
+   st.dataframe([by[x] for x in wanted],hide_index=True)
   st.caption('Raw p-values and Holm-adjusted primary outcomes are retained. Scenario B is a sensitivity. AOV/active metrics depend on realized ordering; nonsignificance is not proof of no effect.')
   choice=st.selectbox('Effect with 95% interval',wanted);r=by[choice]
   chart(go.Figure(go.Scatter(x=[float(r['difference'])],y=[choice],mode='markers',error_x=dict(type='data',array=[float(r['ci_high'])-float(r['difference'])],arrayminus=[float(r['difference'])-float(r['ci_low'])]))),'Treatment minus control')
@@ -256,14 +312,13 @@ elif page=='Demand Forecast':
   st.caption('Moving average was selected by chronological rolling-origin backtests. Only eight post-launch weeks and four aligned residual blocks are available. Fixed costs assume all eligible stores operate for 28 nights; the interval omits model and policy uncertainty. Scenario A/B are accounting sensitivities, not causal predictions.')
  st.subheader('Backtest comparison');st.dataframe(load('forecast_model_comparison.csv'),hide_index=True)
 elif page=='Ask the Data':
- st.subheader('Ask the Data')
- st.caption('Gemini identifies intent when configured; every number comes from validated public aggregates. The assistant falls back to deterministic routing, never executes SQL or exposes private records.')
+ st.caption('Ask a business question. Answers use the project’s verified results, with sources and scope attached.')
  if 'ask_history' not in st.session_state:st.session_state.ask_history=[]
  if st.button('Clear conversation',key='clear_ask'):st.session_state.ask_history=[]
  suggestions=['Is free night delivery profitable?','Which city loses the most money per night order?','How many night customers also ordered during the day?','What is the four-week forecast for Mumbai?','What was the night on-time rate?']
- st.caption('Suggested business questions')
+ st.caption('Start with a question')
  suggested=None
- for index,(col,prompt) in enumerate(zip(st.columns(3)+st.columns(2),suggestions)):
+ for index,(col,prompt) in enumerate(zip(st.columns(2)+st.columns(2)+st.columns(1),suggestions)):
   if col.button(prompt,key=f'suggest_{index}'):suggested=prompt
  for entry in st.session_state.ask_history:
   with st.chat_message('user'):st.markdown(entry['question'])

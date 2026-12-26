@@ -6,7 +6,7 @@ Updated 26 December 2026 after an independent end-to-end audit.
 
 Phases 0–7F are implemented. The audit result is **PASS WITH LIMITATIONS**. The canonical cleaning, finance, official-answer, experiment, daytime and forecast analyses passed their available validators. The full local test suite passed 68 tests. The public-file Streamlit simulation rendered all seven sections and returned a healthy endpoint. A real local Gemini structured-intent request succeeded without exposing the credential.
 
-The Streamlit Community Cloud URL is `https://zippto-night-owl-an.streamlit.app/`, but it was not accessible from the audit environment, so the current deployed revision and public interaction are not verified. Do not call the cloud deployment verified based on the repository or local smoke test.
+The Streamlit Community Cloud URL is `https://zippto-night-owl-an.streamlit.app/`, but it was not accessible from the audit environment, so the current deployed revision and public interaction are not verified. Do not call the cloud deployment verified based on the repository or local smoke test. The local dashboard received a visual polish pass on 26 December: spacing, typography, responsive KPI cards, chart styling, navigation and business labels were refined. The full local suite then passed 69 tests, and the explicit public-file simulation rendered all seven sections and returned health `ok` in 21.8 seconds total (7.9 seconds to render). Browser screenshot review was unavailable.
 
 ## Verified analytical facts
 
