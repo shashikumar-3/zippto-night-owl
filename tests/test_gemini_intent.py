@@ -166,3 +166,15 @@ def test_grounded_gemini_phrasing_is_bounded_and_falls_back_on_numbers():
     assert phrase_explanation('Are night orders profitable?',verified,client=bad) is None
     failed=FakeClient([TimeoutError('provider timeout')])
     assert phrase_explanation('Are night orders profitable?',verified,client=failed) is None
+
+def test_stale_cloud_module_without_optional_phrase_helper_recovers_safely(monkeypatch):
+    import importlib
+    app=importlib.import_module('streamlit_app')
+    module=importlib.import_module('dashboard.gemini_client')
+    base=_validate({**BASE,'metric':'contribution','analytical_intent':'lookup','hour_band':'night','metrics':['contribution']})
+    monkeypatch.setattr(app,'extract_intent',lambda question,context=None:base)
+    monkeypatch.setattr(module,'phrase_explanation',None)
+    app._phrase_reload_attempted=False
+    response=app.answer_question('Are late-night orders making or losing money?')
+    assert response['status']=='answer' and 'losing money' in response['answer']
+    assert response['_assistant_mode']=='Gemini intent + deterministic wording'

@@ -5,8 +5,24 @@ import re
 import streamlit as st
 import plotly.graph_objects as go
 from dashboard.logic import load,filtered,kpis,exact_repeat,grouped
-from dashboard.gemini_client import extract_intent,phrase_explanation
+import dashboard.gemini_client as gemini_client
+extract_intent=gemini_client.extract_intent
 from dashboard.intent_engine import execute as execute_intent
+
+_phrase_reload_attempted=False
+def phrase_explanation(question, verified_result):
+ """Resolve the optional phrase helper without making app startup depend on it."""
+ global _phrase_reload_attempted,gemini_client
+ target=getattr(gemini_client,'phrase_explanation',None)
+ if not callable(target) and not _phrase_reload_attempted:
+  _phrase_reload_attempted=True
+  try:
+   importlib.invalidate_caches()
+   gemini_client=importlib.reload(gemini_client)
+   target=getattr(gemini_client,'phrase_explanation',None)
+  except Exception:
+   target=None
+ return target(question,verified_result) if callable(target) else None
 
 def answer_question(question, context=None):
  """Refresh a stale Ask module after Streamlit hot reload, preserving context."""
